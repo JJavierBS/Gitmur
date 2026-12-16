@@ -4,9 +4,9 @@
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::{Component, Path, PathBuf};
 
-use visor_model::cli::Git;
-use visor_model::model::EditableFile;
-use visor_model::{Error, Result};
+use gitmur_model::cli::Git;
+use gitmur_model::model::EditableFile;
+use gitmur_model::{Error, Result};
 
 use crate::exec;
 use crate::journal::{self, FileRestore, Outcome, Spec};

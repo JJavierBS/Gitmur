@@ -1,8 +1,8 @@
 use similar::{ChangeTag, TextDiff};
-use visor_model::cli::Output;
-use visor_model::patch::parse_unified;
-use visor_model::model::{ChangeStatus, DiffSource, FileDiff, LineKind};
-use visor_model::{Result};
+use gitmur_model::cli::Output;
+use gitmur_model::patch::parse_unified;
+use gitmur_model::model::{ChangeStatus, DiffSource, FileDiff, LineKind};
+use gitmur_model::{Result};
 
 use crate::repo::Repo;
 
@@ -153,7 +153,7 @@ fn push(r: &mut Ranges, start: usize, end: usize) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use visor_model::model::{DiffLine, Hunk};
+    use gitmur_model::model::{DiffLine, Hunk};
 
     fn line(kind: LineKind, text: &str) -> DiffLine {
         DiffLine { kind, old_no: None, new_no: None, text: text.into(), emphasis: vec![] }

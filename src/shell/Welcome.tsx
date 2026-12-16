@@ -75,7 +75,7 @@ export function Welcome() {
         ))}
       </svg>
       <div className="welcome-inner">
-        <h1>Visor</h1>
+        <h1>Gitmur</h1>
         <p className="welcome-lead">A keyboard-first git client. Every write is read back before it runs, and every run can be undone from the journal.</p>
         {!isTauri && <p className="welcome-demo">Running in a browser: repositories here are synthetic demo data.</p>}
         <div className="welcome-actions">

@@ -9,9 +9,9 @@ mod tag;
 pub(crate) mod undo;
 mod worktree;
 
-use visor_model::cli::Git;
-use visor_model::model::{Operation, ReadbackItem, Tone};
-use visor_model::{Error, Result};
+use gitmur_model::cli::Git;
+use gitmur_model::model::{Operation, ReadbackItem, Tone};
+use gitmur_model::{Error, Result};
 
 use crate::fingerprint::Watch;
 use crate::journal::{Action, Outcome, Spec};
@@ -141,7 +141,7 @@ pub(crate) fn plan(git: &Git, op: &Operation) -> Result<Plan> {
         Operation::Skip => sequence::skip(git)?,
         Operation::MergePullRequest { .. } => {
             return Err(Error::Invalid(
-                "pull requests are merged through the forge, not visor-ops".into(),
+                "pull requests are merged through the forge, not gitmur-ops".into(),
             ));
         }
         Operation::Undo { journal_id } => undo::plan(git, journal_id)?,

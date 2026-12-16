@@ -1,6 +1,6 @@
 //! Forge-neutral derivations shared by the GitHub and Bitbucket mappers.
 
-use visor_model::model::{CheckState, ChecksSummary, PrColumn, PrState};
+use gitmur_model::model::{CheckState, ChecksSummary, PrColumn, PrState};
 
 pub fn checks_summary(states: &[CheckState]) -> ChecksSummary {
     let count = |s: CheckState| states.iter().filter(|x| **x == s).count() as u32;

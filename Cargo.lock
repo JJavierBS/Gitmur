@@ -1481,6 +1481,79 @@ dependencies = [
 ]
 
 [[package]]
+name = "gitmur"
+version = "0.1.0"
+dependencies = [
+ "directories",
+ "gitmur-forge",
+ "gitmur-git",
+ "gitmur-model",
+ "gitmur-ops",
+ "notify",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-dialog",
+ "tauri-plugin-opener",
+ "tempfile",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "gitmur-forge"
+version = "0.1.0"
+dependencies = [
+ "directories",
+ "gitmur-model",
+ "keyring",
+ "reqwest",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "gitmur-git"
+version = "0.1.0"
+dependencies = [
+ "gitmur-model",
+ "gix",
+ "serde",
+ "serde_json",
+ "similar",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tracing",
+]
+
+[[package]]
+name = "gitmur-model"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "gitmur-ops"
+version = "0.1.0"
+dependencies = [
+ "gitmur-model",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tracing",
+]
+
+[[package]]
 name = "gix"
 version = "0.91.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5660,78 +5733,6 @@ name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
-
-[[package]]
-name = "visor-app"
-version = "0.1.0"
-dependencies = [
- "notify",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tauri-plugin-dialog",
- "tauri-plugin-opener",
- "tempfile",
- "tokio",
- "tracing",
- "visor-forge",
- "visor-git",
- "visor-model",
- "visor-ops",
-]
-
-[[package]]
-name = "visor-forge"
-version = "0.1.0"
-dependencies = [
- "directories",
- "keyring",
- "reqwest",
- "rusqlite",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "visor-model",
-]
-
-[[package]]
-name = "visor-git"
-version = "0.1.0"
-dependencies = [
- "gix",
- "serde",
- "serde_json",
- "similar",
- "tempfile",
- "thiserror 2.0.21",
- "tracing",
- "visor-model",
-]
-
-[[package]]
-name = "visor-model"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "visor-ops"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
- "tempfile",
- "thiserror 2.0.21",
- "tracing",
- "visor-model",
-]
 
 [[package]]
 name = "vswhom"

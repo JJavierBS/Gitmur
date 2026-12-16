@@ -1,32 +1,115 @@
-//! Runs the same crate calls the IPC commands make against real repositories and checks that
-//! the JSON they produce matches `src/ipc/types.ts`. Needs the fixtures from VISOR_E2E_DIR
-//! (default /tmp/claude-1000/visor-e2e: `a` = cloned history, `b` = stopped mid-rebase).
+//! Runs the same crate calls the IPC commands make against real repositories, built here with
+//! git, and checks that the JSON they produce matches `src/ipc/types.ts`.
 
 use std::collections::{HashMap, HashSet};
+use std::io::Write as _;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
 
 use serde::Serialize;
 use serde_json::Value;
-use visor_git::{GraphEngine, Repo, commit, diff, stash, status};
-use visor_model::model::*;
-use visor_ops::{Ops, conflict, journal, rebase, staging};
+use gitmur_git::{GraphEngine, Repo, commit, diff, stash, status};
+use gitmur_model::model::*;
+use gitmur_ops::{Ops, conflict, journal, rebase, staging};
 
-fn fixtures() -> PathBuf {
-    std::env::var("VISOR_E2E_DIR").map(PathBuf::from).unwrap_or_else(|_| "/tmp/claude-1000/visor-e2e".into())
+fn sh(dir: &Path, args: &[&str], input: Option<&str>) -> bool {
+    let mut child = Command::new("git")
+        .arg("-C")
+        .arg(dir)
+        .args(args)
+        .env("LC_ALL", "C")
+        .env("GIT_EDITOR", "true")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .unwrap();
+    let mut stdin = child.stdin.take().unwrap();
+    stdin.write_all(input.unwrap_or_default().as_bytes()).unwrap();
+    drop(stdin);
+    child.wait().unwrap().success()
 }
 
-fn copy_fixture(name: &str) -> Option<(tempfile::TempDir, PathBuf)> {
-    let src = fixtures().join(name);
-    if !src.exists() {
-        eprintln!("skipping: fixture {} missing", src.display());
-        return None;
-    }
+fn new_repo() -> (tempfile::TempDir, PathBuf) {
     let tmp = tempfile::tempdir().unwrap();
-    let dest = tmp.path().join(name);
-    let ok = Command::new("cp").arg("-a").arg(&src).arg(&dest).status().unwrap().success();
-    assert!(ok);
-    Some((tmp, dest))
+    let path = tmp.path().to_path_buf();
+    assert!(sh(&path, &["init", "-q", "-b", "main"], None));
+    for (k, v) in [("user.name", "Test"), ("user.email", "test@example.com"), ("commit.gpgsign", "false"), ("merge.conflictstyle", "merge"), ("core.autocrlf", "false")] {
+        assert!(sh(&path, &["config", k, v], None));
+    }
+    (tmp, path)
+}
+
+fn write(dir: &Path, name: &str, text: &str) {
+    std::fs::write(dir.join(name), text).unwrap();
+}
+
+fn commit_all(dir: &Path, message: &str) {
+    assert!(sh(dir, &["add", "-A"], None) && sh(dir, &["commit", "-qm", message], None));
+}
+
+/// 600 commits with merges, a remote, a tag, a stash, and staged, unstaged and untracked files.
+fn history_repo() -> (tempfile::TempDir, PathBuf) {
+    let (tmp, path) = new_repo();
+    let mut s = String::new();
+    let mut commit = |mark: u32, rf: &str, subject: &str, from: Option<u32>, merge: Option<u32>, file: &str| {
+        let time = 1_700_000_000 + u64::from(mark) * 60;
+        s.push_str(&format!("commit {rf}\nmark :{mark}\ncommitter Test <test@example.com> {time} +0000\ndata {}\n{subject}\n", subject.len()));
+        for (word, parent) in [("from", from), ("merge", merge)] {
+            if let Some(p) = parent {
+                s.push_str(&format!("{word} :{p}\n"));
+            }
+        }
+        let body = format!("{mark}\n");
+        s.push_str(&format!("M 100644 inline {file}\ndata {}\n{body}\n", body.len()));
+    };
+    let (mut tip, mut mark) = (None, 0);
+    while mark < 600 {
+        mark += 1;
+        if mark % 10 == 5 {
+            commit(mark, "refs/heads/feat", &format!("fix part {mark}"), tip, None, "feat.txt");
+            mark += 1;
+            commit(mark, "refs/heads/main", &format!("Merge part {mark}"), tip, Some(mark - 1), "merged.txt");
+        } else {
+            commit(mark, "refs/heads/main", &format!("change {mark}"), tip, None, ["package.json", "README.md"][mark as usize % 2]);
+        }
+        tip = Some(mark);
+    }
+    assert!(sh(&path, &["fast-import", "--quiet"], Some(&s)));
+    for args in [
+        &["reset", "-q", "--hard"][..],
+        &["tag", "v1", "HEAD~3"],
+        &["remote", "add", "origin", "https://github.com/acme/widget.git"],
+        &["update-ref", "refs/remotes/origin/main", "HEAD~2"],
+    ] {
+        assert!(sh(&path, args, None), "{args:?}");
+    }
+    write(&path, "README.md", "stashed\n");
+    assert!(sh(&path, &["stash"], None));
+    write(&path, "package.json", "{}\n");
+    assert!(sh(&path, &["add", "package.json"], None));
+    write(&path, "README.md", "edited\n");
+    write(&path, "untracked.txt", "new\n");
+    (tmp, path)
+}
+
+/// A two-commit rebase stopped on its first commit, with two conflicting hunks in f.txt.
+fn rebasing_repo() -> (tempfile::TempDir, PathBuf) {
+    let (tmp, path) = new_repo();
+    let text = |first: &str, last: &str| format!("{first}\n{}{last}\n", "same\n".repeat(12));
+    write(&path, "f.txt", &text("a", "z"));
+    commit_all(&path, "base");
+    assert!(sh(&path, &["switch", "-qc", "topic"], None));
+    write(&path, "f.txt", &text("topic a", "topic z"));
+    commit_all(&path, "topic f");
+    write(&path, "g.txt", "g\n");
+    commit_all(&path, "topic g");
+    assert!(sh(&path, &["switch", "-q", "main"], None));
+    write(&path, "f.txt", &text("main a", "main z"));
+    commit_all(&path, "main f");
+    assert!(sh(&path, &["switch", "-q", "topic"], None));
+    assert!(!sh(&path, &["rebase", "main"], None), "the rebase should stop on a conflict");
+    (tmp, path)
 }
 
 struct Types(HashMap<String, (HashSet<String>, HashSet<String>)>);
@@ -104,7 +187,7 @@ fn git(repo: &Repo, args: &[&str]) -> String {
 
 #[test]
 fn history_fixture() {
-    let Some((_tmp, path)) = copy_fixture("a") else { return };
+    let (_tmp, path) = history_repo();
     let t = Types::load();
     let repo = Repo::open(&path).unwrap();
 
@@ -272,7 +355,7 @@ fn history_fixture() {
 
 #[test]
 fn conflict_fixture() {
-    let Some((_tmp, path)) = copy_fixture("b") else { return };
+    let (_tmp, path) = rebasing_repo();
     let t = Types::load();
     let repo = Repo::open(&path).unwrap();
     let info = repo.info().unwrap();
@@ -327,7 +410,7 @@ fn conflict_fixture() {
 
 #[test]
 fn abort_conflict_fixture() {
-    let Some((_tmp, path)) = copy_fixture("b") else { return };
+    let (_tmp, path) = rebasing_repo();
     let repo = Repo::open(&path).unwrap();
     let ops = Ops::new();
     run(&ops, &repo, Operation::Abort);

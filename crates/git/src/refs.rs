@@ -1,5 +1,5 @@
-use visor_model::model::{RefInfo, RefKind};
-use visor_model::{Result};
+use gitmur_model::model::{RefInfo, RefKind};
+use gitmur_model::{Result};
 
 use crate::forge::BranchColors;
 use crate::repo::Repo;

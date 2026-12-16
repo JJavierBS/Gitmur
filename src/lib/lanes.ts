@@ -1,5 +1,5 @@
 /**
- * Line colors, indexed by visor-git's `branch_color`. Index 0 is the base line
+ * Line colors, indexed by gitmur-git's `branch_color`. Index 0 is the base line
  * (main/master/trunk). Mirrors --lane-N in tokens.css; every color takes dark text on top.
  */
 export const LANE_COLORS = [
@@ -32,7 +32,7 @@ const FNV_PRIME = 0x100000001b3n;
 const U64 = (1n << 64n) - 1n;
 const utf8 = new TextEncoder();
 
-/** FNV-1a 64-bit over the UTF-8 bytes of `s`, as visor-git's `fnv`. */
+/** FNV-1a 64-bit over the UTF-8 bytes of `s`, as gitmur-git's `fnv`. */
 export function fnv1a64(s: string): bigint {
   let h = FNV_OFFSET;
   for (const b of utf8.encode(s)) h = ((h ^ BigInt(b)) * FNV_PRIME) & U64;
@@ -40,7 +40,7 @@ export function fnv1a64(s: string): bigint {
 }
 
 /**
- * Exact port of visor-git's `branch_color(name)`: 0 for main/master/trunk, else
+ * Exact port of gitmur-git's `branch_color(name)`: 0 for main/master/trunk, else
  * 1 + fnv1a64(name) % 11. Pass the branch name without any remote prefix (see `BranchColors.ofRef`).
  */
 export function branchColor(name: string): number {
@@ -49,7 +49,7 @@ export function branchColor(name: string): number {
 }
 
 /**
- * Exact port of visor-git's `BranchColors`: local branches get distinct colors while there are
+ * Exact port of gitmur-git's `BranchColors`: local branches get distinct colors while there are
  * free slots, and every other line avoids the colors locals hold.
  * Once slots run out colors repeat, but never the one of the checked-out branch.
  */

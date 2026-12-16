@@ -1,9 +1,9 @@
 mod common;
 
 use common::*;
-use visor_forge::{Method, SecretStore};
-use visor_model::Error;
-use visor_model::model::*;
+use gitmur_forge::{Method, SecretStore};
+use gitmur_model::Error;
+use gitmur_model::model::*;
 
 fn routes(e: &Env) {
     e.fake.route(Method::Get, "/pullrequests?state=OPEN", None, 200, fixture("bitbucket_prs_open.json"));

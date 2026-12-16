@@ -117,7 +117,7 @@ export class DemoRepo {
     this.remotes =
       kind === "empty"
         ? []
-        : [{ name: "origin", url: `git@github.com:visor-dev/${this.name}.git`, forge: { kind: "github", owner: "visor-dev", repo: this.name } }];
+        : [{ name: "origin", url: `git@github.com:gitmur-dev/${this.name}.git`, forge: { kind: "github", owner: "gitmur-dev", repo: this.name } }];
     if (kind === "main") this.seedWorkingState();
   }
 

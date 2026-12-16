@@ -2,8 +2,8 @@ mod common;
 
 use common::Fixture;
 use std::collections::HashSet;
-use visor_git::GraphEngine;
-use visor_model::model::{GraphChunk, GraphScope};
+use gitmur_git::GraphEngine;
+use gitmur_model::model::{GraphChunk, GraphScope};
 
 fn all(f: &Fixture, scope: GraphScope) -> GraphChunk {
     GraphEngine::new().chunk(&f.repo(), scope, 0, 10_000).unwrap()

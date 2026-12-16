@@ -1,6 +1,6 @@
 //! Operation history with undo data, stored as JSON lines under
-//! `<git-dir>/visor/journal.jsonl`. Objects a record may need for undo are
-//! kept alive by refs under `refs/visor/` until the record is pruned.
+//! `<git-dir>/gitmur/journal.jsonl`. Objects a record may need for undo are
+//! kept alive by refs under `refs/gitmur/` until the record is pruned.
 
 use std::fs;
 use std::io::Write;
@@ -8,9 +8,9 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 
 use serde::{Deserialize, Serialize};
-use visor_model::cli::Git;
-use visor_model::model::{JournalEntry, Oid, RefSnapshot};
-use visor_model::{Error, Result};
+use gitmur_model::cli::Git;
+use gitmur_model::model::{JournalEntry, Oid, RefSnapshot};
+use gitmur_model::{Error, Result};
 
 use crate::ExecResult;
 use crate::backup;
@@ -44,7 +44,7 @@ pub fn prune(git: &Git, retention_days: u32) -> Result<usize> {
     }
     save_unlocked(git, &keep)?;
     let mut stdin = String::new();
-    let refs = exec::run(git, &["for-each-ref", "--format=%(refname)", "refs/visor/"])?;
+    let refs = exec::run(git, &["for-each-ref", "--format=%(refname)", "refs/gitmur/"])?;
     for name in refs.lines() {
         if old.iter().any(|r| owns_ref(&r.entry.id, name)) {
             stdin.push_str(&format!("delete {name}\n"));
@@ -207,7 +207,7 @@ impl Outcome {
 pub(crate) type Action = Box<dyn FnOnce(&Git, &mut dyn FnMut(&str)) -> Result<Outcome> + Send>;
 
 fn path(git: &Git) -> Result<PathBuf> {
-    Ok(repo::git_dir(git)?.join("visor").join("journal.jsonl"))
+    Ok(repo::git_dir(git)?.join("gitmur").join("journal.jsonl"))
 }
 
 pub(crate) fn load(git: &Git) -> Result<Vec<Record>> {

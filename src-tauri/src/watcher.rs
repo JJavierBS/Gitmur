@@ -7,8 +7,8 @@ use std::time::{Duration, Instant};
 
 use notify::{EventKind, RecursiveMode, Watcher as _};
 use tauri::{AppHandle, Emitter};
-use visor_git::{GraphEngine, Repo};
-use visor_model::model::RepoChanged;
+use gitmur_git::{GraphEngine, Repo};
+use gitmur_model::model::RepoChanged;
 
 const QUIET: Duration = Duration::from_millis(250);
 const MAX_DELAY: Duration = Duration::from_secs(1);
@@ -129,7 +129,7 @@ pub fn start(app: AppHandle, repo: Repo, graph: Arc<GraphEngine>) -> Watcher {
     let (tx, rx) = mpsc::channel::<Msg>();
     let handler_tx = tx.clone();
     std::thread::Builder::new()
-        .name("visor-watcher".into())
+        .name("gitmur-watcher".into())
         .spawn(move || run(app, repo, graph, rx, handler_tx))
         .ok();
     Watcher { tx }
@@ -230,7 +230,7 @@ mod tests {
         assert!(!c("/w/.git/index.lock").any());
         assert!(!c("/w/.git/objects/ab/cdef").any());
         assert!(!c("/w/.git/logs/HEAD").any());
-        assert!(!c("/w/.git/visor/journal.json").any());
+        assert!(!c("/w/.git/gitmur/journal.json").any());
     }
 
     #[test]

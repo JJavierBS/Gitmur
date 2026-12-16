@@ -1,9 +1,9 @@
 mod common;
 
 use common::*;
-use visor_forge::Method;
-use visor_model::Error;
-use visor_model::model::*;
+use gitmur_forge::Method;
+use gitmur_model::Error;
+use gitmur_model::model::*;
 
 #[tokio::test]
 async fn offline_serves_cached_list_as_stale() {

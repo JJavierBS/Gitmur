@@ -1,8 +1,8 @@
 mod common;
 
 use common::{Repo, has_tone, item, plan, run, undo};
-use visor_model::model::{DiffSource, LineSelection, Operation, ResetMode, Tone};
-use visor_ops::{Ops, journal};
+use gitmur_model::model::{DiffSource, LineSelection, Operation, ResetMode, Tone};
+use gitmur_ops::{Ops, journal};
 
 #[test]
 fn reset_hard_then_undo_restores_worktree_index_and_untracked() {
@@ -94,7 +94,7 @@ fn checkout_blocked_by_dirty_tree() {
     assert!(has_tone(&c, "Would overwrite", Tone::Danger));
     assert!(matches!(
         ops.execute(&r.git, &c.id, &mut |_| {}),
-        Err(visor_model::Error::Blocked(_))
+        Err(gitmur_model::Error::Blocked(_))
     ));
 
     r.sh(&["checkout", "--", "a.txt"]);
@@ -303,11 +303,11 @@ fn journal_lives_in_git_dir_and_prune_drops_entries_and_refs() {
             mode: ResetMode::Hard,
         },
     );
-    assert!(r.path().join(".git/visor/journal.jsonl").is_file());
-    assert!(!r.sh(&["for-each-ref", "refs/visor/"]).trim().is_empty());
+    assert!(r.path().join(".git/gitmur/journal.jsonl").is_file());
+    assert!(!r.sh(&["for-each-ref", "refs/gitmur/"]).trim().is_empty());
     std::thread::sleep(std::time::Duration::from_millis(1100));
     let removed = journal::prune(&r.git, 0).expect("prune");
     assert_eq!(removed, 1);
     assert!(journal::list(&r.git).expect("list").is_empty());
-    assert!(r.sh(&["for-each-ref", "refs/visor/"]).trim().is_empty());
+    assert!(r.sh(&["for-each-ref", "refs/gitmur/"]).trim().is_empty());
 }

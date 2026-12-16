@@ -2,9 +2,9 @@
 //! staging undo restores the previous index, commit undo moves the branch back
 //! (a soft reset) and leaves the committed changes staged.
 
-use visor_model::cli::Git;
-use visor_model::model::{DiffSource, LineSelection};
-use visor_model::{Error, Result};
+use gitmur_model::cli::Git;
+use gitmur_model::model::{DiffSource, LineSelection};
+use gitmur_model::{Error, Result};
 
 use crate::ExecResult;
 use crate::exec;

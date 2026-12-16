@@ -2,8 +2,8 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use visor_model::model::{GraphChunk, GraphRow, GraphScope, Oid};
-use visor_model::{Result};
+use gitmur_model::model::{GraphChunk, GraphRow, GraphScope, Oid};
+use gitmur_model::{Result};
 
 use super::layout::{self, Layout};
 use super::refset;

@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use serde::Deserialize;
-use visor_model::model::*;
+use gitmur_model::model::*;
 
 use crate::cache::Fingerprint;
 use crate::derive;

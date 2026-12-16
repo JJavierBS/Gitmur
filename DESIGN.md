@@ -1,5 +1,5 @@
 ---
-name: Visor
+name: Gitmur
 description: Desktop git client where every branch is a colored line, and the branch you stand on floods the window.
 colors:
   ground: "#1d1824"
@@ -164,7 +164,7 @@ components:
     padding: "14px 16px"
 ---
 
-# Design System: Visor
+# Design System: Gitmur
 
 ## Overview
 

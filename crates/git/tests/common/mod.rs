@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use tempfile::TempDir;
-use visor_git::Repo;
+use gitmur_git::Repo;
 
 pub struct Fixture {
     pub dir: TempDir,

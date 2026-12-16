@@ -6,8 +6,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use serde::de::DeserializeOwned;
-use visor_model::model::ForgeKind;
-use visor_model::{Error, Result};
+use gitmur_model::model::ForgeKind;
+use gitmur_model::{Error, Result};
 
 use crate::timefmt;
 
@@ -89,7 +89,7 @@ impl ReqwestTransport {
     /// Client construction failures (TLS setup) surface on the first request instead of here.
     pub fn new() -> Self {
         let client = reqwest::Client::builder()
-            .user_agent("Visor")
+            .user_agent("Gitmur")
             .connect_timeout(Duration::from_secs(8))
             .timeout(Duration::from_secs(30))
             .build()

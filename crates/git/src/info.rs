@@ -1,6 +1,6 @@
 
-use visor_model::model::{HeadInfo, RemoteInfo, RepoInfo};
-use visor_model::{Result};
+use gitmur_model::model::{HeadInfo, RemoteInfo, RepoInfo};
+use gitmur_model::{Result};
 
 use crate::forge::parse_forge_remote;
 use crate::graph::refset;

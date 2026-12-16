@@ -1,11 +1,11 @@
 [package]
-name = "visor-forge"
+name = "gitmur-forge"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [dependencies]
-visor-model = { path = "../model" }
+gitmur-model = { path = "../model" }
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

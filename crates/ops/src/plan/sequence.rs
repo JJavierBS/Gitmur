@@ -1,6 +1,6 @@
-use visor_model::Result;
-use visor_model::cli::Git;
-use visor_model::model::Tone;
+use gitmur_model::Result;
+use gitmur_model::cli::Git;
+use gitmur_model::model::Tone;
 
 use super::integrate::run_sequencer;
 use super::{Plan, commit_line};

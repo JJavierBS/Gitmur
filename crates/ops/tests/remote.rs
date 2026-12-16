@@ -1,8 +1,8 @@
 mod common;
 
 use common::{Repo, git_in, has_tone, item, plan, run, undo};
-use visor_model::model::{ForcePush, Operation, Tone};
-use visor_ops::Ops;
+use gitmur_model::model::{ForcePush, Operation, Tone};
+use gitmur_ops::Ops;
 
 fn bare_with_clone() -> (tempfile::TempDir, Repo) {
     let bare = tempfile::tempdir().expect("tempdir");

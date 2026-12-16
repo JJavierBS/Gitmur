@@ -2,9 +2,9 @@
 //! side per hunk, and marking a file resolved. Works on bytes so line endings
 //! and non-UTF-8 content are preserved; each write is journaled.
 
-use visor_model::cli::Git;
-use visor_model::model::{ConflictFile, ConflictHunk, ConflictPick};
-use visor_model::{Error, Result};
+use gitmur_model::cli::Git;
+use gitmur_model::model::{ConflictFile, ConflictHunk, ConflictPick};
+use gitmur_model::{Error, Result};
 
 use crate::ExecResult;
 use crate::exec;

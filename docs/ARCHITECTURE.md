@@ -1,6 +1,6 @@
-# Visor architecture and build contract
+# Gitmur architecture and build contract
 
-Working name **Visor** (final name undecided). Desktop git client for macOS and Linux.
+**Gitmur**: desktop git client for macOS and Linux.
 Visual direction and screens: `docs/wireframes/index.html`
 (plan) and `docs/wireframes/screens.html` (the seven wireframes, rendered in `png/`).
 
@@ -8,11 +8,11 @@ Visual direction and screens: `docs/wireframes/index.html`
 
 ```
 Cargo.toml                 workspace
-crates/model   visor-model  data contract (model.rs), Error, git CLI runner (cli.rs), unified diff parser (patch.rs)
-crates/git     visor-git    reads: repo handle, refs, graph layout, commit detail, diffs, status, stash list
-crates/ops     visor-ops    writes: clearances (plan/execute), journal + undo, staging, conflicts, rebase
-crates/forge   visor-forge  GitHub + Bitbucket clients, keychain accounts, SQLite store (cache, recents, settings)
-src-tauri      visor-app    Tauri 2 shell: commands, watcher, events, packaging
+crates/model   gitmur-model  data contract (model.rs), Error, git CLI runner (cli.rs), unified diff parser (patch.rs)
+crates/git     gitmur-git    reads: repo handle, refs, graph layout, commit detail, diffs, status, stash list
+crates/ops     gitmur-ops    writes: clearances (plan/execute), journal + undo, staging, conflicts, rebase
+crates/forge   gitmur-forge  GitHub + Bitbucket clients, keychain accounts, SQLite store (cache, recents, settings)
+src-tauri      gitmur    Tauri 2 shell: commands, watcher, events, packaging
 src/           React + TypeScript UI (Vite). src/ipc/types.ts mirrors model.rs; src/ipc/api.ts is the IPC surface
 ```
 
@@ -35,7 +35,7 @@ change in your final report. Keep the contract as is unless it is truly blocking
 
 Names may vary slightly; whatever you export, list it in your final report.
 
-### visor-git (reads; uses gix for speed, the git CLI only where gix lacks support)
+### gitmur-git (reads; uses gix for speed, the git CLI only where gix lacks support)
 
 ```rust
 pub struct Repo;                       // Clone + Send + Sync
@@ -45,7 +45,7 @@ impl Repo {
     pub fn clone_url(url: &str, dest: &Path, progress: &mut dyn FnMut(&str)) -> Result<Repo>;
     pub fn workdir(&self) -> &Path;
     pub fn git_dir(&self) -> &Path;
-    pub fn git(&self) -> visor_model::cli::Git;
+    pub fn git(&self) -> gitmur_model::cli::Git;
     pub fn info(&self) -> Result<RepoInfo>;
     pub fn refs(&self) -> Result<Vec<RefInfo>>;
     pub fn state(&self) -> Result<RepoState>;
@@ -68,7 +68,7 @@ pub mod status { working_status(&Repo) -> WorkingStatus }
 pub mod stash  { list(&Repo) -> Vec<StashEntry>; file_diff(&Repo, index, path, context) -> FileDiff }
 ```
 
-### visor-ops (writes; git CLI only, never gix)
+### gitmur-ops (writes; git CLI only, never gix)
 
 ```rust
 pub struct Ops;                        // Send + Sync; holds pending clearances in memory
@@ -78,16 +78,16 @@ impl Ops {
     pub fn execute(&self, git: &Git, clearance_id: &str, progress: &mut dyn FnMut(&str)) -> Result<ExecResult>;
 }
 pub struct ExecResult { pub journal_id: Option<String>, pub message: String, pub stopped: bool }
-pub mod journal  { list(&Git) -> Vec<JournalEntry> }      // stored under <git-dir>/visor/
+pub mod journal  { list(&Git) -> Vec<JournalEntry> }      // stored under <git-dir>/gitmur/
 pub mod staging  { stage, unstage, stage_lines, unstage_lines, commit(&Git, msg, amend) -> ExecResult }
 pub mod conflict { file(&Git, path) -> ConflictFile; pick(&Git, path, hunk, ConflictPick) -> ConflictFile; resolve(&Git, path, content) }
 pub mod rebase   { todo(&Git, onto) -> Vec<TodoItem> }
 ```
 
-`Operation::MergePullRequest` is planned and executed by the app layer through visor-forge;
-visor-ops returns `Error::Invalid` for it.
+`Operation::MergePullRequest` is planned and executed by the app layer through gitmur-forge;
+gitmur-ops returns `Error::Invalid` for it.
 
-### visor-forge (async, tokio)
+### gitmur-forge (async, tokio)
 
 ```rust
 pub struct Store;   // SQLite in the platform data dir; Store::open(path) for tests
@@ -106,7 +106,7 @@ pub fn suggest_branch_name(issue: &Issue) -> String;   // fix/244-graph-jumps-on
 
 ## Shared rules
 
-- Errors: `visor_model::Error` / `Result`. Map library errors to the closest variant with a message
+- Errors: `gitmur_model::Error` / `Result`. Map library errors to the closest variant with a message
   a user can act on ("checks on #228 are still running", not "HTTP 405").
 - Every write that changes refs, the index or the working tree is either journaled (undoable) or
   goes through plan/execute. Commits and staging are journaled too.

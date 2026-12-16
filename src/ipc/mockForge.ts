@@ -13,7 +13,7 @@ const D = 86400;
 const now = () => Math.floor(Date.now() / 1000);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-const OWNER = "visor-dev";
+const OWNER = "gitmur-dev";
 const REPO = "tauri-git-client";
 const ME: Record<T.ForgeKind, string> = { github: "alexm", bitbucket: "alex.moreno" };
 const FORGE_NAME: Record<T.ForgeKind, string> = { github: "GitHub", bitbucket: "Bitbucket" };
@@ -214,7 +214,7 @@ const KEYCHAIN_HEAD = `pub fn store_token(kind: ForgeKind, user: &str, token: &s
 
 fn target_for(kind: ForgeKind) -> String {
     // Secret Service on Linux keys entries by target; macOS ignores it.
-    format!("visor.{}", kind.as_str())
+    format!("gitmur.{}", kind.as_str())
 }
 `.split("\n");
 
@@ -651,7 +651,7 @@ function planMerge(repo: string, op: T.Operation): T.Clearance {
     operation: op,
     title: `MERGE PR #${op.number} INTO ${detail.pr.targetBranch} (${METHOD_NAME[op.method].toUpperCase()})`,
     readback,
-    undo: `the merge happens on ${FORGE_NAME[op.forge]}; undo it there by reverting the merge, Visor cannot move the remote back`,
+    undo: `the merge happens on ${FORGE_NAME[op.forge]}; undo it there by reverting the merge, Gitmur cannot move the remote back`,
     blocked,
     destructive: op.deleteBranch,
     needsNetwork: true,
@@ -793,7 +793,7 @@ function slugify(title: string, max: number): string {
   return out.slice(0, max).replace(/-+$/, "");
 }
 
-/** Port of visor-forge `suggest_branch_name`. */
+/** Port of gitmur-forge `suggest_branch_name`. */
 export function suggestBranchName(issue: Pick<T.Issue, "number" | "title" | "labels">): string {
   const fix = issue.labels.some((l) => /bug|fix/.test(l.name.toLowerCase()));
   const slug = slugify(issue.title, 40);

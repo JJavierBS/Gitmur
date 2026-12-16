@@ -1,9 +1,9 @@
 mod common;
 
 use common::{Repo, undo};
-use visor_model::model::{DiffSource, LineKind, LineSelection};
-use visor_model::patch::parse_unified;
-use visor_ops::{Ops, staging};
+use gitmur_model::model::{DiffSource, LineKind, LineSelection};
+use gitmur_model::patch::parse_unified;
+use gitmur_ops::{Ops, staging};
 
 /// Indices of lines in hunk `hunk` of `path`'s diff whose text matches one of `texts`.
 fn select(
@@ -215,7 +215,7 @@ fn commit_and_undo_keeps_changes_staged() {
     let before = r.rev("HEAD");
     assert!(matches!(
         staging::commit(&r.git, "nothing", false),
-        Err(visor_model::Error::Blocked(_))
+        Err(gitmur_model::Error::Blocked(_))
     ));
     r.write("f.txt", "changed\n");
     staging::stage(&r.git, &["f.txt".into()]).expect("stage");

@@ -4,9 +4,9 @@ use std::path::Path;
 use std::process::Command;
 
 use tempfile::TempDir;
-use visor_model::cli::Git;
-use visor_model::model::{Clearance, Operation, Tone};
-use visor_ops::{ExecResult, Ops};
+use gitmur_model::cli::Git;
+use gitmur_model::model::{Clearance, Operation, Tone};
+use gitmur_ops::{ExecResult, Ops};
 
 pub struct Repo {
     pub dir: TempDir,
@@ -150,7 +150,7 @@ pub fn undo(ops: &Ops, repo: &Repo, journal_id: &str) -> ExecResult {
     .1
 }
 
-pub fn item<'a>(c: &'a Clearance, label: &str) -> Option<&'a visor_model::model::ReadbackItem> {
+pub fn item<'a>(c: &'a Clearance, label: &str) -> Option<&'a gitmur_model::model::ReadbackItem> {
     c.readback.iter().find(|i| i.label == label)
 }
 

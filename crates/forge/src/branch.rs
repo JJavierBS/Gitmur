@@ -1,4 +1,4 @@
-use visor_model::model::Issue;
+use gitmur_model::model::Issue;
 
 /// `fix/` for bug-like labels, `feat/` otherwise: `fix/244-graph-jumps-on-resize`.
 pub fn suggest_branch_name(issue: &Issue) -> String {
@@ -47,7 +47,7 @@ fn has_number_token(name: &str, needle: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use visor_model::model::{ForgeKind, IssueState, Label};
+    use gitmur_model::model::{ForgeKind, IssueState, Label};
 
     fn issue(title: &str, labels: &[&str]) -> Issue {
         Issue {

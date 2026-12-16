@@ -2,8 +2,8 @@ use std::collections::HashMap;
 use std::sync::OnceLock;
 
 use gix::ObjectId;
-use visor_model::model::{GraphScope, Seg};
-use visor_model::{Error, Result};
+use gitmur_model::model::{GraphScope, Seg};
+use gitmur_model::{Error, Result};
 
 use super::refset::{self, RefSet};
 use crate::repo::Repo;

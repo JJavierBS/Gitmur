@@ -1,4 +1,4 @@
-//! Shared contract for every Visor crate: data model, errors, git CLI runner
+//! Shared contract for every Gitmur crate: data model, errors, git CLI runner
 //! and the unified-diff parser. Owned by the integrator; other crates depend on it.
 
 pub mod cli;

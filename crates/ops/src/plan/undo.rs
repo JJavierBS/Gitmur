@@ -1,9 +1,9 @@
 //! Undo: restores refs, HEAD, and (when a backup exists) the working tree and
 //! index to what the journal recorded before an operation.
 
-use visor_model::Result;
-use visor_model::cli::Git;
-use visor_model::model::Tone;
+use gitmur_model::Result;
+use gitmur_model::cli::Git;
+use gitmur_model::model::Tone;
 
 use super::Plan;
 use crate::journal::{self, Outcome, Record, Spec};
@@ -110,7 +110,7 @@ pub(crate) fn plan(git: &Git, id: &str) -> Result<Plan> {
                 Tone::Warn,
             ),
             None => p.block(
-                "the operation was finished or aborted outside Visor; its record is out of date",
+                "the operation was finished or aborted outside Gitmur; its record is out of date",
             ),
         }
     } else if let Some(k) = progress_now
@@ -323,7 +323,7 @@ fn set_refs(
     }
     exec::run_input(
         git,
-        &["update-ref", "-m", "visor undo", "--stdin"],
+        &["update-ref", "-m", "gitmur undo", "--stdin"],
         &[],
         stdin.as_bytes(),
     )?;
@@ -333,12 +333,12 @@ fn set_refs(
 fn set_head(git: &Git, value: &Option<String>) -> Result<()> {
     match value.as_deref() {
         Some(s) if s.starts_with("refs/") => {
-            exec::run(git, &["symbolic-ref", "-m", "visor undo", "HEAD", s])?;
+            exec::run(git, &["symbolic-ref", "-m", "gitmur undo", "HEAD", s])?;
         }
         Some(oid) => {
             exec::run(
                 git,
-                &["update-ref", "--no-deref", "-m", "visor undo", "HEAD", oid],
+                &["update-ref", "--no-deref", "-m", "gitmur undo", "HEAD", oid],
             )?;
         }
         None => {}

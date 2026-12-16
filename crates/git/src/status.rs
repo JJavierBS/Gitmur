@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
-use visor_model::model::{ChangeStatus, FileChange, WorkingStatus};
-use visor_model::{Result};
+use gitmur_model::model::{ChangeStatus, FileChange, WorkingStatus};
+use gitmur_model::{Result};
 
 use crate::changes::{numstat, status_from_letter};
 use crate::repo::Repo;

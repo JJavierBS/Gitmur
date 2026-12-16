@@ -1,8 +1,8 @@
 mod common;
 
 use common::{Repo, plan, run, undo};
-use visor_model::model::{ConflictPick, Operation, Tone};
-use visor_ops::{Ops, conflict};
+use gitmur_model::model::{ConflictPick, Operation, Tone};
+use gitmur_ops::{Ops, conflict};
 
 fn conflicted(style: &str) -> Repo {
     let r = Repo::new();

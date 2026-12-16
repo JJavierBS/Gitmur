@@ -20,7 +20,7 @@ export function mockListen(name: string, handler: Handler): () => void {
 export const DEMO_HOME = "/home/demo/code";
 const KNOWN: Record<string, "main" | "small"> = {
   [`${DEMO_HOME}/tauri-git-client`]: "main",
-  [`${DEMO_HOME}/visor-docs`]: "small",
+  [`${DEMO_HOME}/gitmur-docs`]: "small",
   [`${DEMO_HOME}/keyring-rs`]: "small",
 };
 
@@ -28,14 +28,14 @@ const repos = new Map<string, DemoRepo>();
 const now = () => Math.floor(Date.now() / 1000);
 let recents: T.RecentRepo[] = [
   { path: `${DEMO_HOME}/tauri-git-client`, name: "tauri-git-client", openedAt: now() - 600 },
-  { path: `${DEMO_HOME}/visor-docs`, name: "visor-docs", openedAt: now() - 2 * 86400 },
+  { path: `${DEMO_HOME}/gitmur-docs`, name: "gitmur-docs", openedAt: now() - 2 * 86400 },
   { path: `${DEMO_HOME}/keyring-rs`, name: "keyring-rs", openedAt: now() - 9 * 86400 },
 ];
 const DEFAULT_SETTINGS: T.Settings = { skipReadback: false, journalRetentionDays: 30, fetchIntervalMinutes: 10, diffContextLines: 3 };
 
 function loadSettings(): T.Settings {
   try {
-    const raw = localStorage.getItem("visor.demo.settings");
+    const raw = localStorage.getItem("gitmur.demo.settings");
     if (raw) return { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<T.Settings>) };
   } catch {
     /* storage unavailable: defaults */
@@ -187,7 +187,7 @@ async function dispatch(cmd: string, a: Record<string, unknown>): Promise<unknow
     case "save_settings": {
       settings = { ...(a.settings as T.Settings) };
       try {
-        localStorage.setItem("visor.demo.settings", JSON.stringify(settings));
+        localStorage.setItem("gitmur.demo.settings", JSON.stringify(settings));
       } catch {
         /* not persisted */
       }

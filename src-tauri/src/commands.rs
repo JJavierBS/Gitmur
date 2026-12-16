@@ -7,9 +7,9 @@ use serde::Serialize;
 use tauri::{AppHandle, Emitter, State};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
-use visor_git::{commit as git_commit, diff as git_diff, stash as git_stash, status as git_status};
-use visor_model::model::*;
-use visor_model::{Error, Result};
+use gitmur_git::{commit as git_commit, diff as git_diff, stash as git_stash, status as git_status};
+use gitmur_model::model::*;
+use gitmur_model::{Error, Result};
 
 use crate::forge_ctx;
 use crate::merge;
@@ -34,7 +34,7 @@ fn diff_context(s: &AppState) -> u32 {
 // ---------------------------------------------------------------- repository
 
 /// Registers a freshly opened repo: recents, menu, watcher. Returns its info.
-fn register(app: &AppHandle, s: &AppState, requested: &str, repo: &visor_git::Repo) -> Result<RepoInfo> {
+fn register(app: &AppHandle, s: &AppState, requested: &str, repo: &gitmur_git::Repo) -> Result<RepoInfo> {
     let info = repo.info()?;
     s.remember(requested, repo);
     if let Err(e) = s.store.add_recent(&info.path, &info.name) {
@@ -55,7 +55,10 @@ fn register(app: &AppHandle, s: &AppState, requested: &str, repo: &visor_git::Re
 pub async fn open_repo(app: AppHandle, state: St<'_>, path: String) -> Result<RepoInfo> {
     let s = state.inner().clone();
     blocking(move || {
-        let repo = visor_git::Repo::open(Path::new(&path))?;
+        let repo = gitmur_git::Repo::open(Path::new(&path))?;
+        if let Err(e) = gitmur_ops::former::adopt(&repo.git()) {
+            tracing::warn!("could not take over the former undo history: {e}");
+        }
         register(&app, &s, &path, &repo)
     })
     .await
@@ -65,7 +68,7 @@ pub async fn open_repo(app: AppHandle, state: St<'_>, path: String) -> Result<Re
 pub async fn init_repo(app: AppHandle, state: St<'_>, path: String) -> Result<RepoInfo> {
     let s = state.inner().clone();
     blocking(move || {
-        let repo = visor_git::Repo::init(Path::new(&path))?;
+        let repo = gitmur_git::Repo::init(Path::new(&path))?;
         register(&app, &s, &path, &repo)
     })
     .await
@@ -75,7 +78,7 @@ pub async fn init_repo(app: AppHandle, state: St<'_>, path: String) -> Result<Re
 pub async fn clone_repo(app: AppHandle, state: St<'_>, url: String, dest: String) -> Result<RepoInfo> {
     let s = state.inner().clone();
     blocking(move || {
-        let repo = visor_git::Repo::clone_url(&url, Path::new(&dest), &mut |line| emit_progress(&app, line))?;
+        let repo = gitmur_git::Repo::clone_url(&url, Path::new(&dest), &mut |line| emit_progress(&app, line))?;
         register(&app, &s, &dest, &repo)
     })
     .await
@@ -156,14 +159,14 @@ pub async fn working_status(state: St<'_>, repo: String) -> Result<WorkingStatus
 #[tauri::command]
 pub async fn working_diff(state: St<'_>, repo: String, path: String, source: DiffSource) -> Result<FileDiff> {
     let s = state.inner().clone();
-    blocking(move || git_diff::working_diff(&s.repo(&repo)?, &path, source, visor_ops::staging::DEFAULT_CONTEXT)).await
+    blocking(move || git_diff::working_diff(&s.repo(&repo)?, &path, source, gitmur_ops::staging::DEFAULT_CONTEXT)).await
 }
 
 /// Runs a journaled write against the repo and invalidates the graph afterwards.
 async fn write<T: Send + 'static>(
     state: &St<'_>,
     repo: String,
-    f: impl FnOnce(&visor_model::cli::Git) -> Result<T> + Send + 'static,
+    f: impl FnOnce(&gitmur_model::cli::Git) -> Result<T> + Send + 'static,
 ) -> Result<T> {
     let s = state.inner().clone();
     blocking(move || {
@@ -178,32 +181,32 @@ async fn write<T: Send + 'static>(
 #[tauri::command]
 pub async fn open_file(state: St<'_>, repo: String, path: String) -> Result<EditableFile> {
     let s = state.inner().clone();
-    blocking(move || visor_ops::edit::open(&s.repo(&repo)?.git(), &path)).await
+    blocking(move || gitmur_ops::edit::open(&s.repo(&repo)?.git(), &path)).await
 }
 
 #[tauri::command]
 pub async fn save_file(state: St<'_>, repo: String, path: String, text: String, version: String) -> Result<EditableFile> {
-    write(&state, repo, move |g| visor_ops::edit::save(g, &path, &text, &version)).await
+    write(&state, repo, move |g| gitmur_ops::edit::save(g, &path, &text, &version)).await
 }
 
 #[tauri::command]
 pub async fn stage(state: St<'_>, repo: String, paths: Vec<String>) -> Result<()> {
-    write(&state, repo, move |g| visor_ops::staging::stage(g, &paths).map(drop)).await
+    write(&state, repo, move |g| gitmur_ops::staging::stage(g, &paths).map(drop)).await
 }
 
 #[tauri::command]
 pub async fn unstage(state: St<'_>, repo: String, paths: Vec<String>) -> Result<()> {
-    write(&state, repo, move |g| visor_ops::staging::unstage(g, &paths).map(drop)).await
+    write(&state, repo, move |g| gitmur_ops::staging::unstage(g, &paths).map(drop)).await
 }
 
 #[tauri::command]
 pub async fn stage_lines(state: St<'_>, repo: String, selection: LineSelection) -> Result<()> {
-    write(&state, repo, move |g| visor_ops::staging::stage_lines(g, &selection, visor_ops::staging::DEFAULT_CONTEXT).map(drop)).await
+    write(&state, repo, move |g| gitmur_ops::staging::stage_lines(g, &selection, gitmur_ops::staging::DEFAULT_CONTEXT).map(drop)).await
 }
 
 #[tauri::command]
 pub async fn unstage_lines(state: St<'_>, repo: String, selection: LineSelection) -> Result<()> {
-    write(&state, repo, move |g| visor_ops::staging::unstage_lines(g, &selection, visor_ops::staging::DEFAULT_CONTEXT).map(drop)).await
+    write(&state, repo, move |g| gitmur_ops::staging::unstage_lines(g, &selection, gitmur_ops::staging::DEFAULT_CONTEXT).map(drop)).await
 }
 
 #[tauri::command]
@@ -211,14 +214,14 @@ pub async fn commit(state: St<'_>, repo: String, message: String, amend: bool) -
     let s = state.inner().clone();
     blocking(move || {
         let r = s.repo(&repo)?;
-        let res = visor_ops::staging::commit(&r.git(), &message, amend);
+        let res = gitmur_ops::staging::commit(&r.git(), &message, amend);
         s.after_write(&r);
         outcome(&r, res?)
     })
     .await
 }
 
-fn outcome(repo: &visor_git::Repo, res: visor_ops::ExecResult) -> Result<OpOutcome> {
+fn outcome(repo: &gitmur_git::Repo, res: gitmur_ops::ExecResult) -> Result<OpOutcome> {
     Ok(OpOutcome { journal_id: res.journal_id, message: res.message, stopped: res.stopped, repo: repo.info()? })
 }
 
@@ -245,23 +248,23 @@ pub async fn stash_file_diff(state: St<'_>, repo: String, index: u32, path: Stri
 #[tauri::command]
 pub async fn conflict_file(state: St<'_>, repo: String, path: String) -> Result<ConflictFile> {
     let s = state.inner().clone();
-    blocking(move || visor_ops::conflict::file(&s.repo(&repo)?.git(), &path)).await
+    blocking(move || gitmur_ops::conflict::file(&s.repo(&repo)?.git(), &path)).await
 }
 
 #[tauri::command]
 pub async fn pick_conflict(state: St<'_>, repo: String, path: String, hunk: u32, pick: ConflictPick) -> Result<ConflictFile> {
-    write(&state, repo, move |g| visor_ops::conflict::pick(g, &path, hunk, pick)).await
+    write(&state, repo, move |g| gitmur_ops::conflict::pick(g, &path, hunk, pick)).await
 }
 
 #[tauri::command]
 pub async fn resolve_conflict(state: St<'_>, repo: String, path: String, content: String) -> Result<()> {
-    write(&state, repo, move |g| visor_ops::conflict::resolve(g, &path, &content).map(drop)).await
+    write(&state, repo, move |g| gitmur_ops::conflict::resolve(g, &path, &content).map(drop)).await
 }
 
 #[tauri::command]
 pub async fn rebase_todo(state: St<'_>, repo: String, onto: String) -> Result<Vec<TodoItem>> {
     let s = state.inner().clone();
-    blocking(move || visor_ops::rebase::todo(&s.repo(&repo)?.git(), &onto)).await
+    blocking(move || gitmur_ops::rebase::todo(&s.repo(&repo)?.git(), &onto)).await
 }
 
 // ---------------------------------------------------------------- clearances
@@ -330,7 +333,7 @@ async fn execute_merge(app: &AppHandle, s: &AppState, repo: &str, id: &str) -> R
 #[tauri::command]
 pub async fn journal(state: St<'_>, repo: String) -> Result<Vec<JournalEntry>> {
     let s = state.inner().clone();
-    blocking(move || visor_ops::journal::list(&s.repo(&repo)?.git())).await
+    blocking(move || gitmur_ops::journal::list(&s.repo(&repo)?.git())).await
 }
 
 // ---------------------------------------------------------------- forges
@@ -525,8 +528,8 @@ mod tests {
     #[test]
     fn launch_path_skips_flags_and_resolves_relative() {
         let args = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>().into_iter();
-        assert_eq!(launch_path(args(&["visor"]), Path::new("/tmp")), None);
-        assert_eq!(launch_path(args(&["visor", "--flag", "."]), Path::new("/tmp")), Some("/tmp".into()));
-        assert_eq!(launch_path(args(&["visor", "/nonexistent/x"]), Path::new("/tmp")), Some("/nonexistent/x".into()));
+        assert_eq!(launch_path(args(&["gitmur"]), Path::new("/tmp")), None);
+        assert_eq!(launch_path(args(&["gitmur", "--flag", "."]), Path::new("/tmp")), Some("/tmp".into()));
+        assert_eq!(launch_path(args(&["gitmur", "/nonexistent/x"]), Path::new("/tmp")), Some("/nonexistent/x".into()));
     }
 }

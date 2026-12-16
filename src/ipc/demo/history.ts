@@ -66,7 +66,7 @@ export function generateHistory({ target, now, name }: Opts): DemoHistory {
       const i = int(r, 0, active.length - 1);
       const b = active[i]!;
       if (b.count >= 2 && r() < 0.3) {
-        const m = mk([main.oid, b.tip], pick(r, TEAM), t, `Merge pull request #${pr++} from visor-dev/${b.name}`, "main");
+        const m = mk([main.oid, b.tip], pick(r, TEAM), t, `Merge pull request #${pr++} from gitmur-dev/${b.name}`, "main");
         m.body = `${summary(r)}.`;
         main = m;
         active.splice(i, 1);
@@ -82,7 +82,7 @@ export function generateHistory({ target, now, name }: Opts): DemoHistory {
   }
   for (const b of active) {
     if (b.count === 0) continue;
-    main = mk([main.oid, b.tip], pick(r, TEAM), stepFor(seq), `Merge pull request #${pr++} from visor-dev/${b.name}`, "main");
+    main = mk([main.oid, b.tip], pick(r, TEAM), stepFor(seq), `Merge pull request #${pr++} from gitmur-dev/${b.name}`, "main");
   }
 
   const [you, ana, marc, lucia, jordi] = TEAM as [Person, Person, Person, Person, Person];
@@ -97,7 +97,7 @@ export function generateHistory({ target, now, name }: Opts): DemoHistory {
   const rel1 = mk([fork], ana, ago(1.05 * D), "Fix rebase preview on detached HEAD", "release/0.4", "c6b3f12");
   const rel2 = mk([rel1.oid], ana, ago(7 * H), "Changelog for 0.4.0", "release/0.4", "f5e2d91");
   const bump = mk([fuzzy.oid], lucia, ago(6 * H), "Bump tauri to 2.1", "main", "1b8c3a0");
-  const merge = mk([bump.oid, rel2.oid], ana, ago(5 * H), "Merge pull request #212 from visor-dev/release/0.4", "main", "d2f9e66");
+  const merge = mk([bump.oid, rel2.oid], ana, ago(5 * H), "Merge pull request #212 from gitmur-dev/release/0.4", "main", "d2f9e66");
   merge.body = "Release 0.4: rebase preview fix and changelog.";
   const hooks = mk([merge.oid], jordi, ago(2.5 * H), "Respect core.hooksPath when committing", "main", "52fa0c3");
   const g1 = mk([merge.oid], you, ago(3 * H), "Split lane layout from row rendering", "feature/graph-virtualization", "77a1c05");

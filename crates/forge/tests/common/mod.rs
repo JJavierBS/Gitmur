@@ -3,8 +3,8 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use visor_forge::{BoxFuture, Forges, HttpRequest, HttpResponse, MemorySecrets, Method, Platform, Store, Transport};
-use visor_model::model::{ForgeKind, ForgeRepo};
+use gitmur_forge::{BoxFuture, Forges, HttpRequest, HttpResponse, MemorySecrets, Method, Platform, Store, Transport};
+use gitmur_model::model::{ForgeKind, ForgeRepo};
 
 pub fn fixture(name: &str) -> String {
     let path = format!("{}/tests/fixtures/{name}", env!("CARGO_MANIFEST_DIR"));

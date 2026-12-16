@@ -1,5 +1,5 @@
 //! Parser for `git diff` unified output (with `--no-color --no-ext-diff`).
-//! Word-level `emphasis` is left empty; visor-git fills it in.
+//! Word-level `emphasis` is left empty; gitmur-git fills it in.
 
 use crate::model::{ChangeStatus, DiffLine, FileDiff, Hunk, LineKind};
 

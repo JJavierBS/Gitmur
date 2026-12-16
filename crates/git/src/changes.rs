@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
-use visor_model::cli::Git;
-use visor_model::model::{ChangeStatus, FileChange};
-use visor_model::{Result};
+use gitmur_model::cli::Git;
+use gitmur_model::model::{ChangeStatus, FileChange};
+use gitmur_model::{Result};
 
 use crate::util::read_git;
 

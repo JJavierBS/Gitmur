@@ -1,13 +1,13 @@
-//! Interactive rebase support. The todo is written by Visor and handed to git
+//! Interactive rebase support. The todo is written by Gitmur and handed to git
 //! through `GIT_SEQUENCE_EDITOR`; new messages are injected by a small editor
 //! script that looks up the step git is on, so no interactive editor ever opens.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use visor_model::Result;
-use visor_model::cli::Git;
-use visor_model::model::{TodoAction, TodoItem};
+use gitmur_model::Result;
+use gitmur_model::cli::Git;
+use gitmur_model::model::{TodoAction, TodoItem};
 
 use crate::repo;
 
@@ -32,7 +32,7 @@ pub(crate) struct Script {
 }
 
 fn script_dir(git: &Git) -> Result<PathBuf> {
-    Ok(repo::git_dir(git)?.join("visor").join("rebase"))
+    Ok(repo::git_dir(git)?.join("gitmur").join("rebase"))
 }
 
 pub(crate) fn sh_quote(s: &str) -> String {
@@ -159,7 +159,7 @@ exit 0
     Ok(format!("sh {}", sh_quote(&path.to_string_lossy())))
 }
 
-/// Editor for `rebase --continue`: Visor's message script while one of its
+/// Editor for `rebase --continue`: Gitmur's message script while one of its
 /// interactive rebases is running, otherwise a no-op that keeps git's message.
 pub(crate) fn continue_editor(git: &Git) -> Result<String> {
     let path = script_dir(git)?.join("editor.sh");

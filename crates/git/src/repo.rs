@@ -4,8 +4,8 @@ use std::process::{Command, Stdio};
 use std::sync::{Arc, Mutex};
 
 use gix::ThreadSafeRepository;
-use visor_model::cli::Git;
-use visor_model::{Error, Result};
+use gitmur_model::cli::Git;
+use gitmur_model::{Error, Result};
 
 
 #[derive(Clone)]

@@ -1,12 +1,12 @@
 [package]
-name = "visor-app"
+name = "gitmur"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Visor desktop shell"
+description = "Gitmur desktop shell"
 
 [lib]
-name = "visor_app_lib"
+name = "gitmur_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [features]
@@ -16,10 +16,10 @@ custom-protocol = ["tauri/custom-protocol"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-visor-model = { path = "../crates/model" }
-visor-git = { path = "../crates/git" }
-visor-ops = { path = "../crates/ops" }
-visor-forge = { path = "../crates/forge" }
+gitmur-model = { path = "../crates/model" }
+gitmur-git = { path = "../crates/git" }
+gitmur-ops = { path = "../crates/ops" }
+gitmur-forge = { path = "../crates/forge" }
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
@@ -28,6 +28,7 @@ serde_json.workspace = true
 tracing.workspace = true
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
 notify = "9"
+directories = "6"
 
 [dev-dependencies]
 tempfile.workspace = true

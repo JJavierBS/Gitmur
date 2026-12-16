@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { isTauri } from "../ipc/api";
 
-const KEY = "visor.zoom";
+const KEY = "gitmur.zoom";
 const STEPS = [0.8, 0.9, 1, 1.1, 1.2, 1.35, 1.5, 1.75, 2];
 
 function stored(): number {

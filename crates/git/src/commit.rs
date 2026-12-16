@@ -1,6 +1,6 @@
-use visor_model::cli::Git;
-use visor_model::model::{ChangeStatus, CommitDetail, FileDiff, Signature};
-use visor_model::{Error, Result};
+use gitmur_model::cli::Git;
+use gitmur_model::model::{ChangeStatus, CommitDetail, FileDiff, Signature};
+use gitmur_model::{Error, Result};
 
 use crate::changes::changes;
 use crate::diff::{empty, finish};
@@ -34,7 +34,7 @@ pub fn detail(repo: &Repo, oid: &str) -> Result<CommitDetail> {
     })
 }
 
-fn commit_changes(git: &Git, oid: &str, parent: Option<&str>) -> Result<Vec<visor_model::model::FileChange>> {
+fn commit_changes(git: &Git, oid: &str, parent: Option<&str>) -> Result<Vec<gitmur_model::model::FileChange>> {
     match parent {
         Some(p) => changes(git, &["diff-tree", "--no-commit-id"], &[p, oid]),
         None => changes(git, &["diff-tree", "--no-commit-id", "--root"], &[oid]),

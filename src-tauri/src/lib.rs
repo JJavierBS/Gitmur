@@ -1,4 +1,4 @@
-//! Tauri shell for Visor: IPC commands, filesystem watcher, native menus.
+//! Tauri shell for Gitmur: IPC commands, filesystem watcher, native menus.
 
 mod commands;
 mod forge_ctx;
@@ -21,6 +21,18 @@ fn with_tool_dirs(path: &str, home: &str, exists: impl Fn(&str) -> bool) -> Stri
     dirs.join(":")
 }
 
+/// Brings over what the window remembers (zoom, last repository, unsaved edits) from the folder
+/// used under the app's former name.
+fn adopt_former_webview(old: &std::path::Path, new: &std::path::Path) {
+    let (from, to) = (old.join("localstorage"), new.join("localstorage"));
+    if new.exists() || !from.is_dir() || std::fs::create_dir_all(&to).is_err() {
+        return;
+    }
+    for entry in std::fs::read_dir(from).into_iter().flatten().flatten() {
+        let _ = std::fs::copy(entry.path(), to.join(entry.file_name()));
+    }
+}
+
 pub fn run() {
     #[cfg(target_os = "macos")]
     {
@@ -29,10 +41,14 @@ pub fn run() {
         unsafe { std::env::set_var("PATH", path) };
     }
 
-    let store = match visor_forge::Store::open_default() {
+    if let Some(data) = directories::BaseDirs::new().map(|d| d.data_local_dir().to_path_buf()) {
+        adopt_former_webview(&data.join("dev.visor.app"), &data.join("dev.gitmur.app"));
+    }
+
+    let store = match gitmur_forge::Store::open_default() {
         Ok(s) => std::sync::Arc::new(s),
         Err(e) => {
-            eprintln!("visor: cannot open the local store: {e}");
+            eprintln!("gitmur: cannot open the local store: {e}");
             std::process::exit(1);
         }
     };
@@ -106,7 +122,7 @@ pub fn run() {
             commands::open_external,
         ])
         .run(tauri::generate_context!())
-        .expect("error while running Visor");
+        .expect("error while running Gitmur");
 }
 
 #[cfg(test)]

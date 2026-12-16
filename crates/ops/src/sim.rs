@@ -2,9 +2,9 @@
 //! written (trees, and commits chained with `commit-tree` during a replay);
 //! the working tree, the index and refs are never touched.
 
-use visor_model::cli::Git;
-use visor_model::model::Oid;
-use visor_model::{Error, Result};
+use gitmur_model::cli::Git;
+use gitmur_model::model::Oid;
+use gitmur_model::{Error, Result};
 
 use crate::exec;
 use crate::repo::{self, CommitInfo};
@@ -126,16 +126,16 @@ fn first_parent(git: &Git, rev: &str) -> Result<Option<Oid>> {
 }
 
 fn commit_tree(git: &Git, tree: &str, parent: Option<&str>) -> Result<Oid> {
-    let mut args = vec!["commit-tree", tree, "-m", "visor replay simulation"];
+    let mut args = vec!["commit-tree", tree, "-m", "gitmur replay simulation"];
     if let Some(p) = parent {
         args.push("-p");
         args.push(p);
     }
     let env = [
-        ("GIT_AUTHOR_NAME", "visor"),
-        ("GIT_AUTHOR_EMAIL", "visor@localhost"),
-        ("GIT_COMMITTER_NAME", "visor"),
-        ("GIT_COMMITTER_EMAIL", "visor@localhost"),
+        ("GIT_AUTHOR_NAME", "gitmur"),
+        ("GIT_AUTHOR_EMAIL", "gitmur@localhost"),
+        ("GIT_COMMITTER_NAME", "gitmur"),
+        ("GIT_COMMITTER_EMAIL", "gitmur@localhost"),
     ];
     let mut cmd_args = vec!["-c", "commit.gpgsign=false"];
     cmd_args.extend(args);

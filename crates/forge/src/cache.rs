@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
-use visor_model::model::{CheckState, ChecksSummary, PullRequest, Timestamp};
+use gitmur_model::model::{CheckState, ChecksSummary, PullRequest, Timestamp};
 
 /// The facets of a PR that matter to someone who already looked at it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

@@ -1,5 +1,5 @@
-use visor_model::model::{ChangeStatus, FileChange, FileDiff, StashEntry};
-use visor_model::{Error, Result};
+use gitmur_model::model::{ChangeStatus, FileChange, FileDiff, StashEntry};
+use gitmur_model::{Error, Result};
 
 use crate::changes::changes;
 use crate::commit::diff_one;

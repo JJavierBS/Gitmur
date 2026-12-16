@@ -2,9 +2,9 @@
 
 use std::path::{Path, PathBuf};
 
-use visor_model::cli::Git;
-use visor_model::model::{Oid, RefSnapshot};
-use visor_model::{Error, Result};
+use gitmur_model::cli::Git;
+use gitmur_model::model::{Oid, RefSnapshot};
+use gitmur_model::{Error, Result};
 
 use crate::exec;
 

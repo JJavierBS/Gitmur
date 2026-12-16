@@ -3,8 +3,8 @@ use std::sync::Arc;
 
 use serde::Serialize;
 use serde::de::DeserializeOwned;
-use visor_model::model::*;
-use visor_model::{Error, Result};
+use gitmur_model::model::*;
+use gitmur_model::{Error, Result};
 
 use crate::accounts::{Accounts, Credentials, EnvLookup, KeyringSecrets, SOURCE_GH_CLI, SOURCE_KEYCHAIN, SecretStore};
 use crate::bitbucket::Bitbucket;

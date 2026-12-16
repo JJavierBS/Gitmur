@@ -1,30 +1,30 @@
 //! Working-tree backups: a commit whose tree is the full working tree
 //! (tracked and untracked, honouring ignores) and whose second parent holds the
 //! index, like `git stash create` plus untracked files. Kept alive by
-//! `refs/visor/backup/<journal id>`.
+//! `refs/gitmur/backup/<journal id>`.
 
 use std::path::PathBuf;
 
-use visor_model::cli::Git;
-use visor_model::model::Oid;
-use visor_model::{Error, Result};
+use gitmur_model::cli::Git;
+use gitmur_model::model::Oid;
+use gitmur_model::{Error, Result};
 
 use crate::exec;
 use crate::repo;
 
 const IDENT: [(&str, &str); 4] = [
-    ("GIT_AUTHOR_NAME", "visor"),
-    ("GIT_AUTHOR_EMAIL", "visor@localhost"),
-    ("GIT_COMMITTER_NAME", "visor"),
-    ("GIT_COMMITTER_EMAIL", "visor@localhost"),
+    ("GIT_AUTHOR_NAME", "gitmur"),
+    ("GIT_AUTHOR_EMAIL", "gitmur@localhost"),
+    ("GIT_COMMITTER_NAME", "gitmur"),
+    ("GIT_COMMITTER_EMAIL", "gitmur@localhost"),
 ];
 
 pub(crate) fn backup_ref(id: &str) -> String {
-    format!("refs/visor/backup/{id}")
+    format!("refs/gitmur/backup/{id}")
 }
 
 pub(crate) fn keep_ref_prefix(id: &str) -> String {
-    format!("refs/visor/keep/{id}/")
+    format!("refs/gitmur/keep/{id}/")
 }
 
 fn commit_tree(git: &Git, tree: &str, parents: &[&str], message: &str) -> Result<Oid> {
@@ -65,7 +65,7 @@ pub(crate) fn create(git: &Git, id: &str, label: &str) -> Result<Oid> {
             git,
             &tree,
             &head_parents,
-            &format!("visor index backup: {label}"),
+            &format!("gitmur index backup: {label}"),
         )?)
     } else {
         None
@@ -78,7 +78,7 @@ pub(crate) fn create(git: &Git, id: &str, label: &str) -> Result<Oid> {
         if parents.is_empty() {
             // Keeps the index at parent position 2 even without HEAD.
             let empty = empty_tree(git)?;
-            parents.push(commit_tree(git, &empty, &[], "visor empty base")?);
+            parents.push(commit_tree(git, &empty, &[], "gitmur empty base")?);
         }
         parents.push(i);
     }
@@ -87,11 +87,11 @@ pub(crate) fn create(git: &Git, id: &str, label: &str) -> Result<Oid> {
         git,
         &work_tree,
         &parent_refs,
-        &format!("visor backup: {label}"),
+        &format!("gitmur backup: {label}"),
     )?;
     exec::run(
         git,
-        &["update-ref", "-m", "visor backup", &backup_ref(id), &backup],
+        &["update-ref", "-m", "gitmur backup", &backup_ref(id), &backup],
     )?;
     Ok(backup)
 }
@@ -163,7 +163,7 @@ pub(crate) fn differing_paths(git: &Git, backup: &str) -> Result<Vec<String>> {
 /// Working-tree tree object without creating commits or refs.
 pub(crate) fn create_tree_only(git: &Git, id: &str) -> Result<Oid> {
     let git_dir = repo::git_dir(git)?;
-    let tmp = TempIndex(git_dir.join(format!("visor-tree-{id}.index")));
+    let tmp = TempIndex(git_dir.join(format!("gitmur-tree-{id}.index")));
     let real_index = git_dir.join("index");
     if real_index.is_file() {
         std::fs::copy(&real_index, &tmp.0)?;

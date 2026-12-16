@@ -1,9 +1,9 @@
 mod common;
 
 use common::Repo;
-use visor_model::Error;
-use visor_model::model::Operation;
-use visor_ops::{Ops, edit, journal};
+use gitmur_model::Error;
+use gitmur_model::model::Operation;
+use gitmur_ops::{Ops, edit, journal};
 
 fn repo_with(path: &str, bytes: &[u8]) -> Repo {
     let r = Repo::new();

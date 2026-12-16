@@ -5,7 +5,7 @@
 
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::{AppHandle, Runtime};
-use visor_model::model::RecentRepo;
+use gitmur_model::model::RecentRepo;
 
 const PREFIXES: &[&str] = &["file.", "app.", "view.", "help."];
 const MAX_RECENT: usize = 10;

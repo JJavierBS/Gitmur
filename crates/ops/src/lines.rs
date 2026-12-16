@@ -1,9 +1,9 @@
 //! Builds minimal patches from a selection of diff lines. Works on raw bytes so
 //! non-UTF-8 content survives, and indexes lines exactly like
-//! `visor_model::patch::parse_unified` so selections from the UI line up.
+//! `gitmur_model::patch::parse_unified` so selections from the UI line up.
 
-use visor_model::model::LineKind;
-use visor_model::{Error, Result};
+use gitmur_model::model::LineKind;
+use gitmur_model::{Error, Result};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct RawLine {
@@ -298,7 +298,7 @@ index 1..2 100644
     #[test]
     fn indexes_like_the_model_parser() {
         let raw = parse(DIFF.as_bytes()).expect("file");
-        let model = visor_model::patch::parse_unified(DIFF);
+        let model = gitmur_model::patch::parse_unified(DIFF);
         assert_eq!(raw.hunks.len(), model[0].hunks.len());
         for (r, m) in raw.hunks.iter().zip(&model[0].hunks) {
             assert_eq!(r.lines.len(), m.lines.len());

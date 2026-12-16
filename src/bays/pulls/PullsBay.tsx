@@ -251,7 +251,7 @@ function Board({ repo, info }: BayProps) {
           </>
         }
       >
-        <p>Visor reads pull requests from GitHub and Bitbucket with a token kept in your OS keychain. There is no Visor account and no sign-in wall.</p>
+        <p>Gitmur reads pull requests from GitHub and Bitbucket with a token kept in your OS keychain. There is no Gitmur account and no sign-in wall.</p>
         <p>History, branches, staging and every local operation keep working without one.</p>
       </EmptyState>
     );

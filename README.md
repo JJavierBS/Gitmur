@@ -1,8 +1,8 @@
-# Visor
+# Gitmur
 
 Desktop git client for macOS and Linux: commit graph, the full git flow, and GitHub and
 Bitbucket pull requests and issues in one window. Every write is previewed (read back in the
-bottom bar before it runs) and undoable from the journal. "Visor" is a working name.
+bottom bar before it runs) and undoable from the journal.
 
 ## Requirements
 
@@ -18,7 +18,7 @@ pnpm tauri dev                 # desktop app against real repositories
 pnpm dev                       # UI only, in a browser, against the in-memory demo repo
 ```
 
-Open a repository directly: `visor-app /path/to/repo` (or pass the path after `--` with `pnpm tauri dev`).
+Open a repository directly: `gitmur /path/to/repo` (or pass the path after `--` with `pnpm tauri dev`).
 
 ## Build
 

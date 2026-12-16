@@ -14,7 +14,7 @@ interface EditorState {
   close(repo: string, path: string): void;
 }
 
-const STORAGE = "visor.drafts";
+const STORAGE = "gitmur.drafts";
 const SEPARATOR = "\u0000";
 export const draftKey = (repo: string, path: string) => `${repo}${SEPARATOR}${path}`;
 

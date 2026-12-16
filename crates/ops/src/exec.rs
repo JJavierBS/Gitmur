@@ -1,12 +1,12 @@
-//! Command runner for writes. `visor_model::cli::Git` covers plain reads; writes
+//! Command runner for writes. `gitmur_model::cli::Git` covers plain reads; writes
 //! here also need extra environment, raw bytes on stdin/stdout and streamed
 //! progress, so they build their own `Command` with the same baseline flags.
 
 use std::io::{Read, Write};
 use std::process::{Command, Stdio};
 
-use visor_model::cli::Git;
-use visor_model::{Error, Result};
+use gitmur_model::cli::Git;
+use gitmur_model::{Error, Result};
 
 #[derive(Debug, Clone)]
 pub(crate) struct RawOutput {

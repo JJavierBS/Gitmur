@@ -1,7 +1,7 @@
 //! Pure JSON -> model mapping for GitHub.
 
 use serde::Deserialize;
-use visor_model::model::*;
+use gitmur_model::model::*;
 
 use super::gql::{self, Context, PrNode};
 use crate::cache::Fingerprint;

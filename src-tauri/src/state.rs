@@ -3,10 +3,10 @@ use std::ops::Deref;
 use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use visor_forge::{Forges, Store};
-use visor_git::{GraphEngine, Repo};
-use visor_model::{Error, Result};
-use visor_ops::Ops;
+use gitmur_forge::{Forges, Store};
+use gitmur_git::{GraphEngine, Repo};
+use gitmur_model::{Error, Result};
+use gitmur_ops::Ops;
 
 use crate::merge::PendingMerges;
 use crate::watcher::Watcher;

@@ -1,8 +1,8 @@
 mod common;
 
 use common::Fixture;
-use visor_git::{commit, diff, stash, status, Repo};
-use visor_model::model::{ChangeStatus, DiffSource, ForgeKind, LineKind, RefKind, RepoState};
+use gitmur_git::{commit, diff, stash, status, Repo};
+use gitmur_model::model::{ChangeStatus, DiffSource, ForgeKind, LineKind, RefKind, RepoState};
 
 #[test]
 fn commit_detail_with_rename_binary_and_root() {
@@ -236,7 +236,7 @@ fn refs_info_with_upstream_and_forge() {
 #[test]
 fn open_and_init_errors() {
     let d = tempfile::tempdir().unwrap();
-    assert!(matches!(Repo::open(d.path()), Err(visor_model::Error::NotARepo(_))));
+    assert!(matches!(Repo::open(d.path()), Err(gitmur_model::Error::NotARepo(_))));
     let r = Repo::init(&d.path().join("new")).unwrap();
     assert!(r.info().unwrap().head.unborn);
 }

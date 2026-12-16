@@ -1,6 +1,6 @@
-use visor_model::Result;
-use visor_model::cli::Git;
-use visor_model::model::{ForcePush, Tone};
+use gitmur_model::Result;
+use gitmur_model::cli::Git;
+use gitmur_model::model::{ForcePush, Tone};
 
 use super::integrate::run_sequencer;
 use super::{Plan, commit_list};
@@ -23,8 +23,8 @@ fn check_remote(git: &Git, p: &mut Plan, remote: &str) -> Result<Option<String>>
 
 /// Counts ref changes between two snapshots for a short summary.
 fn ref_changes(
-    before: &[visor_model::model::RefSnapshot],
-    after: &[visor_model::model::RefSnapshot],
+    before: &[gitmur_model::model::RefSnapshot],
+    after: &[gitmur_model::model::RefSnapshot],
 ) -> (usize, usize, usize) {
     let (mut added, mut updated, mut removed) = (0, 0, 0);
     for a in after {
@@ -118,7 +118,7 @@ pub(super) fn fetch(git: &Git, remote: Option<&str>, prune: bool) -> Result<Plan
     Ok(p)
 }
 
-fn network_error(args: &[&str], stderr: &str) -> visor_model::Error {
+fn network_error(args: &[&str], stderr: &str) -> gitmur_model::Error {
     let lower = stderr.to_lowercase();
     if lower.contains("could not resolve host")
         || lower.contains("could not read from remote")
@@ -126,7 +126,7 @@ fn network_error(args: &[&str], stderr: &str) -> visor_model::Error {
         || lower.contains("authentication failed")
         || lower.contains("terminal prompts disabled")
     {
-        visor_model::Error::Network(stderr.trim().lines().last().unwrap_or("").to_string())
+        gitmur_model::Error::Network(stderr.trim().lines().last().unwrap_or("").to_string())
     } else {
         exec::git_error(args, stderr, "")
     }
@@ -290,7 +290,7 @@ pub(super) fn pull(git: &Git, rebase: bool) -> Result<Plan> {
                 }
                 Ok(o)
             }
-            Err(visor_model::Error::Git(m)) => Err(network_error(&args, &m)),
+            Err(gitmur_model::Error::Git(m)) => Err(network_error(&args, &m)),
             Err(e) => Err(e),
         }
     });
@@ -477,7 +477,7 @@ pub(super) fn push(
         if !out.ok() {
             let detail = format!("{}\n{}", out.stderr, out.stdout_str());
             if detail.contains("stale info") || detail.contains("[rejected]") {
-                return Err(visor_model::Error::Blocked(format!(
+                return Err(gitmur_model::Error::Blocked(format!(
                     "{remote}/{branch} changed on the remote since your last fetch; fetch and review before pushing"
                 )));
             }

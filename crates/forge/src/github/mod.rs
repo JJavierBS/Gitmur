@@ -4,9 +4,9 @@ mod gql;
 pub mod map;
 
 use serde_json::json;
-use visor_model::model::*;
-use visor_model::patch::parse_unified;
-use visor_model::{Error, Result};
+use gitmur_model::model::*;
+use gitmur_model::patch::parse_unified;
+use gitmur_model::{Error, Result};
 
 use crate::cache::Fingerprint;
 use crate::http::{Api, HttpRequest, Method, error_message};

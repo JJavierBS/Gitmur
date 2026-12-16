@@ -3,9 +3,9 @@ mod common;
 use std::time::Duration;
 
 use common::{Repo, has_tone, item, plan, run, undo};
-use visor_model::Error;
-use visor_model::model::{Operation, TodoAction, TodoItem, Tone};
-use visor_ops::{Ops, journal, rebase};
+use gitmur_model::Error;
+use gitmur_model::model::{Operation, TodoAction, TodoItem, Tone};
+use gitmur_ops::{Ops, journal, rebase};
 
 /// main: base -> m1 (edits a.txt line 2). feature: base -> f1 (edits a.txt or b.txt).
 fn diverged(conflicting: bool) -> Repo {
@@ -109,7 +109,7 @@ fn rebase_stopped_then_resolved_and_continued() {
             .is_some_and(|b| b.contains("a.txt"))
     );
 
-    visor_ops::conflict::resolve(&r.git, "a.txt", "one\ntwo both\nthree\n").expect("resolve");
+    gitmur_ops::conflict::resolve(&r.git, "a.txt", "one\ntwo both\nthree\n").expect("resolve");
     let (_, done) = run(&ops, &r, Operation::Continue);
     assert!(!done.stopped, "{}", done.message);
     assert_eq!(r.branch(), "feature");
@@ -375,9 +375,9 @@ fn merge_pull_request_is_not_handled_here() {
     r.commit("a", "a\n", "a");
     let ops = Ops::new();
     let op = Operation::MergePullRequest {
-        forge: visor_model::model::ForgeKind::Github,
+        forge: gitmur_model::model::ForgeKind::Github,
         number: 1,
-        method: visor_model::model::MergeMethod::Merge,
+        method: gitmur_model::model::MergeMethod::Merge,
         delete_branch: false,
     };
     assert!(matches!(ops.plan(&r.git, op), Err(Error::Invalid(_))));

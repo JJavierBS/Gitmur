@@ -6,8 +6,8 @@ use std::sync::Mutex;
 
 use directories::ProjectDirs;
 use rusqlite::{Connection, OptionalExtension, params};
-use visor_model::model::{ForgeKind, ForgeRepo, RecentRepo, Settings, Timestamp};
-use visor_model::{Error, Result};
+use gitmur_model::model::{ForgeKind, ForgeRepo, RecentRepo, Settings, Timestamp};
+use gitmur_model::{Error, Result};
 
 use crate::cache::{Fingerprint, SeenStates};
 use crate::timefmt;
@@ -82,20 +82,39 @@ fn kind_from_key(s: &str) -> Option<ForgeKind> {
     }
 }
 
+const FORMER_NAME: &str = "visor";
+
 fn repo_key(repo: &ForgeRepo) -> String {
     format!("{}/{}", repo.owner, repo.repo)
 }
 
+/// Copies the store kept under the app's former name, once. The original stays as it was.
+fn adopt_former(old: &Path, new: &Path) -> Result<()> {
+    if new.exists() || !old.exists() {
+        return Ok(());
+    }
+    if let Some(parent) = new.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    let target = new.to_string_lossy();
+    Connection::open(old).and_then(|c| c.execute("VACUUM INTO ?1", [target.as_ref()])).map_err(db)?;
+    Ok(())
+}
+
 impl Store {
-    /// `<platform data dir>/visor.sqlite3`.
+    /// `<platform data dir>/gitmur.sqlite3`.
     pub fn default_path() -> Result<PathBuf> {
-        let dirs = ProjectDirs::from("dev", "visor", "Visor")
+        let dirs = ProjectDirs::from("dev", "gitmur", "Gitmur")
             .ok_or_else(|| Error::Storage("could not determine the user data directory".into()))?;
-        Ok(dirs.data_dir().join("visor.sqlite3"))
+        Ok(dirs.data_dir().join("gitmur.sqlite3"))
     }
 
     pub fn open_default() -> Result<Self> {
-        Self::open(&Self::default_path()?)
+        let path = Self::default_path()?;
+        if let Some(old) = ProjectDirs::from("dev", FORMER_NAME, "Visor") {
+            adopt_former(&old.data_dir().join("visor.sqlite3"), &path)?;
+        }
+        Self::open(&path)
     }
 
     pub fn open(path: &Path) -> Result<Self> {
@@ -343,7 +362,7 @@ fn migrate(conn: &mut Connection) -> Result<()> {
     let target = MIGRATIONS.len() as i64;
     if current > target {
         return Err(Error::Storage(
-            "the Visor database was written by a newer version; update Visor".into(),
+            "the Gitmur database was written by a newer version; update Gitmur".into(),
         ));
     }
     for (i, sql) in MIGRATIONS.iter().enumerate().skip(current as usize) {
@@ -358,7 +377,7 @@ fn migrate(conn: &mut Connection) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use visor_model::model::{CheckState, ChecksSummary};
+    use gitmur_model::model::{CheckState, ChecksSummary};
 
     fn fp(comments: u32) -> Fingerprint {
         Fingerprint {
@@ -373,6 +392,21 @@ mod tests {
 
     fn repo() -> ForgeRepo {
         ForgeRepo { kind: ForgeKind::Github, owner: "acme".into(), repo: "widgets".into() }
+    }
+
+    #[test]
+    fn adopts_the_former_store_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let (old, new) = (dir.path().join("old.sqlite3"), dir.path().join("sub/new.sqlite3"));
+        adopt_former(&old, &new).unwrap();
+        assert!(!new.exists());
+
+        let before = Store::open(&old).unwrap();
+        before.add_recent("/r/one", "one").unwrap();
+        adopt_former(&old, &new).unwrap();
+        before.add_recent("/r/two", "two").unwrap();
+        adopt_former(&old, &new).unwrap();
+        assert_eq!(Store::open(&new).unwrap().recent_repos().unwrap().len(), 1);
     }
 
     #[test]
@@ -404,7 +438,7 @@ mod tests {
     #[test]
     fn data_survives_reopen_and_migrations_are_idempotent() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("nested/visor.db");
+        let path = dir.path().join("nested/gitmur.db");
         {
             let s = Store::open(&path).unwrap();
             s.add_recent_at("/a", "a", 1).unwrap();

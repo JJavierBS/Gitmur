@@ -4,12 +4,13 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use visor_model::model::{Account, ForgeKind};
-use visor_model::{Error, Result};
+use gitmur_model::model::{Account, ForgeKind};
+use gitmur_model::{Error, Result};
 
 use crate::store::{AccountRow, Store};
 
-pub const KEYCHAIN_SERVICE: &str = "dev.visor.app";
+pub const KEYCHAIN_SERVICE: &str = "dev.gitmur.app";
+const FORMER_KEYCHAIN_SERVICE: &str = "dev.visor.app";
 pub const SOURCE_KEYCHAIN: &str = "keychain";
 pub const SOURCE_GH_CLI: &str = "gh-cli";
 pub const SOURCE_ENV: &str = "env";
@@ -47,11 +48,22 @@ impl KeyringSecrets {
     }
 }
 
+impl KeyringSecrets {
+    /// Moves a token saved under the app's former name to the current one.
+    fn adopt_former(user: &str) -> Result<Option<String>> {
+        let Ok(old) = keyring::Entry::new(FORMER_KEYCHAIN_SERVICE, user) else { return Ok(None) };
+        let Ok(secret) = old.get_password() else { return Ok(None) };
+        Self::entry(user)?.set_password(&secret).map_err(keychain_error)?;
+        let _ = old.delete_credential();
+        Ok(Some(secret))
+    }
+}
+
 impl SecretStore for KeyringSecrets {
     fn get(&self, user: &str) -> Result<Option<String>> {
         match Self::entry(user)?.get_password() {
             Ok(p) => Ok(Some(p)),
-            Err(keyring::Error::NoEntry) => Ok(None),
+            Err(keyring::Error::NoEntry) => Self::adopt_former(user),
             Err(e) => Err(keychain_error(e)),
         }
     }
@@ -61,6 +73,9 @@ impl SecretStore for KeyringSecrets {
     }
 
     fn delete(&self, user: &str) -> Result<()> {
+        if let Ok(old) = keyring::Entry::new(FORMER_KEYCHAIN_SERVICE, user) {
+            let _ = old.delete_credential();
+        }
         match Self::entry(user)?.delete_credential() {
             Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
             Err(e) => Err(keychain_error(e)),

@@ -1,6 +1,6 @@
-use visor_model::cli::Git;
-use visor_model::model::{DiffSource, LineSelection, ResetMode, Tone};
-use visor_model::{Error, Result};
+use gitmur_model::cli::Git;
+use gitmur_model::model::{DiffSource, LineSelection, ResetMode, Tone};
+use gitmur_model::{Error, Result};
 
 use super::{Plan, commit_line, commit_list};
 use crate::exec;

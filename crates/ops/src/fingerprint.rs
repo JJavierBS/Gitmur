@@ -3,8 +3,8 @@
 
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use visor_model::Result;
-use visor_model::cli::Git;
+use gitmur_model::Result;
+use gitmur_model::cli::Git;
 
 use crate::exec;
 use crate::repo::{self, RefPattern};

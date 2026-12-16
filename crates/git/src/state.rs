@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use visor_model::model::{RepoState};
-use visor_model::{Result};
+use gitmur_model::model::{RepoState};
+use gitmur_model::{Result};
 
 use crate::repo::Repo;
 use crate::util::{read_git, short};

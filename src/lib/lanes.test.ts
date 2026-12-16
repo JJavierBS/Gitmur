@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BranchColors, branchColor, fnv1a64 } from "./lanes";
 
-describe("branchColor (port of visor-git branch_color)", () => {
+describe("branchColor (port of gitmur-git branch_color)", () => {
   it("hashes with 64-bit FNV-1a over UTF-8 bytes", () => {
     expect(fnv1a64("")).toBe(0xcbf29ce484222325n);
     expect(fnv1a64("a")).toBe(0xaf63dc4c8601ec8cn);
@@ -29,7 +29,7 @@ describe("branchColor (port of visor-git branch_color)", () => {
   });
 });
 
-describe("BranchColors (port of visor-git BranchColors)", () => {
+describe("BranchColors (port of gitmur-git BranchColors)", () => {
   it("never repeats a color between local branches while slots last", () => {
     const names = Array.from({ length: 11 }, (_, i) => `feature/${i}`);
     const c = new BranchColors([...names, "main"], null);

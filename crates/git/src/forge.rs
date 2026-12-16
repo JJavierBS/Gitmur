@@ -1,4 +1,4 @@
-use visor_model::model::{ForgeKind, ForgeRepo};
+use gitmur_model::model::{ForgeKind, ForgeRepo};
 
 /// Recognizes github.com and bitbucket.org remotes in https, scp-like ssh and ssh:// forms.
 pub fn parse_forge_remote(url: &str) -> Option<ForgeRepo> {

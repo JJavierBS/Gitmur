@@ -1,4 +1,4 @@
-//! Read side of Visor: repository handle, refs, commit graph layout, commit and working-tree diffs.
+//! Read side of Gitmur: repository handle, refs, commit graph layout, commit and working-tree diffs.
 
 mod changes;
 pub mod commit;

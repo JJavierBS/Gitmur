@@ -1,13 +1,13 @@
-//! Planning and executing `Operation::MergePullRequest`, which visor-ops leaves to the app layer
+//! Planning and executing `Operation::MergePullRequest`, which gitmur-ops leaves to the app layer
 //! because it goes through the forge API rather than the git CLI.
 
 use std::collections::HashMap;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-use visor_forge::Forges;
-use visor_model::model::*;
-use visor_model::{Error, Result};
+use gitmur_forge::Forges;
+use gitmur_model::model::*;
+use gitmur_model::{Error, Result};
 
 use crate::forge_ctx;
 
@@ -139,7 +139,7 @@ impl PendingMerges {
             ),
             readback,
             undo: format!(
-                "the merge happens on {}; undo it there by reverting the merge, Visor cannot move the remote back",
+                "the merge happens on {}; undo it there by reverting the merge, Gitmur cannot move the remote back",
                 forge_ctx::kind_name(target.kind)
             ),
             blocked,

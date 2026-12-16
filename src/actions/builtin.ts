@@ -243,7 +243,7 @@ export function handleMenu(id: string) {
   if (map[id]) void runAction(map[id]!);
 }
 
-const LAST_REPO = "visor.lastRepo";
+const LAST_REPO = "gitmur.lastRepo";
 
 export async function openRepository(path: string): Promise<boolean> {
   const prev = useApp.getState().repo;

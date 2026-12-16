@@ -1,6 +1,6 @@
 //! Minimal RFC 3339 handling; avoids a date-time dependency for two conversions.
 
-use visor_model::model::Timestamp;
+use gitmur_model::model::Timestamp;
 
 /// Parses `2026-03-04T09:15:30Z`, `...30.123+02:00` and similar into unix seconds.
 pub fn parse_rfc3339(s: &str) -> Option<Timestamp> {

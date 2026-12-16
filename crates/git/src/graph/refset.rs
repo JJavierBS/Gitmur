@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
 
 use gix::ObjectId;
-use visor_model::Result;
+use gitmur_model::Result;
 
 use crate::forge::BranchColors;
 use crate::util::gix_err;

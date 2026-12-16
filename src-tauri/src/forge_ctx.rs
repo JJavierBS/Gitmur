@@ -1,7 +1,7 @@
 //! Resolving which forge repository a local repo talks to.
 
-use visor_model::model::{Cached, ForgeKind, ForgeRepo, RemoteInfo};
-use visor_model::{Error, Result};
+use gitmur_model::model::{Cached, ForgeKind, ForgeRepo, RemoteInfo};
+use gitmur_model::{Error, Result};
 
 pub fn kind_name(kind: ForgeKind) -> &'static str {
     match kind {

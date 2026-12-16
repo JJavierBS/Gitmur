@@ -206,7 +206,7 @@ export function SettingsBay(_props: BayProps) {
           <div className="settings-cols">
             <div>
               <h3 className="label set-section">Forge accounts</h3>
-              <p className="set-lead">Visor has no account of its own. Tokens for GitHub and Bitbucket live in your OS keychain and are only sent to those forges.</p>
+              <p className="set-lead">Gitmur has no account of its own. Tokens for GitHub and Bitbucket live in your OS keychain and are only sent to those forges.</p>
               {accounts.isError ? (
                 <ErrorStrip error={accounts.error} title="Could not read accounts" onRetry={() => void accounts.refetch()} />
               ) : !accounts.data ? (

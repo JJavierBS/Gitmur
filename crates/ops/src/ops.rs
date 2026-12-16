@@ -4,9 +4,9 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
-use visor_model::cli::Git;
-use visor_model::model::{Clearance, Operation};
-use visor_model::{Error, Result};
+use gitmur_model::cli::Git;
+use gitmur_model::model::{Clearance, Operation};
+use gitmur_model::{Error, Result};
 
 use crate::fingerprint::{self, Watch};
 use crate::journal::{self, Action, Spec};
