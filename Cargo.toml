@@ -1,0 +1,102 @@
+[workspace]
+resolver = "3"
+members = ["crates/model", "crates/git", "crates/ops", "crates/forge", "src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tracing = "0.1"
+tempfile = "3"
+
+# Small installers first, except where the time goes: reading history, diffs and status.
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+strip = true
+panic = "abort"
+
+[profile.release.package.visor-git]
+opt-level = 3
+
+[profile.release.package.gix]
+opt-level = 3
+
+[profile.release.package.gix-object]
+opt-level = 3
+
+[profile.release.package.gix-odb]
+opt-level = 3
+
+[profile.release.package.gix-pack]
+opt-level = 3
+
+[profile.release.package.gix-commitgraph]
+opt-level = 3
+
+[profile.release.package.gix-revwalk]
+opt-level = 3
+
+[profile.release.package.gix-traverse]
+opt-level = 3
+
+[profile.release.package.gix-hash]
+opt-level = 3
+
+[profile.release.package.gix-hashtable]
+opt-level = 3
+
+[profile.release.package.gix-diff]
+opt-level = 3
+
+[profile.release.package.gix-imara-diff]
+opt-level = 3
+
+[profile.release.package.gix-index]
+opt-level = 3
+
+[profile.release.package.gix-status]
+opt-level = 3
+
+[profile.release.package.gix-dir]
+opt-level = 3
+
+[profile.release.package.gix-fs]
+opt-level = 3
+
+[profile.release.package.gix-ref]
+opt-level = 3
+
+[profile.release.package.gix-zlib]
+opt-level = 3
+
+[profile.release.package.zlib-rs]
+opt-level = 3
+
+[profile.release.package.sha1dc]
+opt-level = 3
+
+[profile.release.package.similar]
+opt-level = 3
+
+[profile.release.package.hashbrown]
+opt-level = 3
+
+[profile.release.package.memchr]
+opt-level = 3
+
+[profile.release.package.smallvec]
+opt-level = 3
+
+# Keeps target/ from growing by gigabytes; backtraces still have file and line.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

@@ -1,0 +1,33 @@
+/* Issues bay. Shares strip, thread and markdown styles with pulls.css. */
+
+.bay-grid.issues-grid { grid-template-columns: minmax(0, 1fr) var(--dock-w); }
+.issues-pane { padding-bottom: 0; }
+.grid-issue { display: grid; grid-template-columns: 50px minmax(0, 1fr) 150px 76px 110px 44px; column-gap: 8px; height: 38px; padding-right: 14px; }
+.issue-row { font-size: 15.5px; }
+.hdr.grid-issue { height: auto; padding: 0 28px 6px 32px; }
+.issue-row .num { font: 700 15px var(--font); color: var(--ink-mute); }
+.issue-row .m { font-size: 13.5px; }
+.issue-list { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 14px 12px 0; outline-offset: -2px; }
+.labels { display: flex; gap: 4px; align-items: center; }
+.label-chip { --label: var(--mute); display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; line-height: 20px; padding: 0 9px; border-radius: var(--r-full); background: color-mix(in srgb, var(--label) 26%, transparent); color: color-mix(in oklab, var(--label) 45%, #fff); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.issue-search { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: var(--r-full); background: var(--surface-2); color: var(--mute); }
+.issue-search:focus-within { box-shadow: 0 0 0 2px var(--live); }
+.issue-search input { width: 120px; background: none; border: 0; outline: none; color: var(--text); font-size: 14px; }
+.issue-search input::placeholder { color: var(--faint); }
+.issue-search .kbd { font-size: 12px; padding: 0 3px; }
+
+.issue-card .meta { margin-top: 2px; }
+.issue-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; align-items: center; }
+.issue-tags .forge-badge { color: var(--ink-mute); }
+.issue-body { margin-top: 12px; }
+.issue-comment { padding-top: 12px; padding-bottom: 13px; }
+.issue-comment .comment-meta { color: var(--ink-mute); }
+.work-card { display: grid; gap: 8px; font-size: 14px; padding-bottom: 12px; }
+.work-branch { display: grid; gap: 5px; }
+.work-branch > span { color: var(--ink-mute); font-size: 13.5px; }
+.work-branch input { height: 34px; min-width: 0; padding: 0 12px; font: 700 15px var(--mono); }
+.work-branch input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--alert-solid); }
+.work-note { color: var(--ink-mute); font-size: 13.5px; line-height: 1.5; }
+.work-actions { display: flex; gap: 6px; }
+.issue-row.sel .num { color: inherit; }
+.issue-row.sel .label-chip { background: var(--on-color); color: color-mix(in oklab, var(--label) 55%, #fff); }

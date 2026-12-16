@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Git Client Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=B612:ital,wght@0,400;0,700;1,400&family=B612+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bay:#2F363D;--bay-deep:#262C32;--line:#454E57;--text:#E8DDC2;--mute:#A9B2BA;--faint:#8A949D;--paper:#E8DDC2;--paper-rule:#CFC3A6;--paper-mute:#5E5644;--blue:#C7D8E6;--ink:#16191C;--pencil:#C93A2E;--clear:#E0A526;--l1:#3B6EA8;--l3:#B7832F}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bay);color:var(--text);font:15px/1.55 "B612","DejaVu Sans",sans-serif}
+::selection{background:var(--clear);color:var(--ink)}
+a{color:inherit;text-underline-offset:3px}
+.mono,code{font-family:"B612 Mono","DejaVu Sans Mono",monospace;font-size:.92em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+header{border-bottom:3px solid var(--clear);background:var(--ink)}
+header .wrap{padding-top:40px;padding-bottom:34px}
+h1{font-size:2.1rem;line-height:1.15;letter-spacing:-.01em;max-width:24ch}
+header p{color:#D9CFB4;max-width:68ch;margin-top:12px}
+.status{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.status span{font:12px "B612 Mono",monospace;border:1px solid #6B6553;padding:3px 8px;color:#D9CFB4}
+.status span.on{background:var(--clear);color:var(--ink);border-color:var(--clear)}
+section{padding:52px 0 8px}
+h2{font-size:1.45rem;margin-bottom:6px}
+h2+p,.lead{color:var(--mute);max-width:72ch;margin-bottom:20px}
+h3{font-size:1.02rem;margin-bottom:4px}
+.strip{background:var(--paper);color:var(--ink);box-shadow:inset 0 -1px 0 var(--paper-rule);position:relative;padding:12px 16px 12px 22px;margin-bottom:3px}
+.strip::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--h,var(--ink))}
+.strip.blue{background:var(--blue)}
+.strip p{color:#3D3829;font-size:14px}
+.strip.blue p{color:#33424F}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.chips{display:flex;flex-wrap:wrap;gap:0;margin:14px 0}
+.chips div{width:108px;font:11px "B612 Mono",monospace;color:var(--mute)}
+.chips i{display:block;height:44px;margin-bottom:6px;border:1px solid #1D2227}
+.vocab{display:grid;grid-template-columns:200px 1fr;border-top:1px solid var(--line)}
+.vocab>*{padding:10px 0;border-bottom:1px solid var(--line)}
+.vocab dt{font-weight:700}
+.vocab dd{color:#D2D7DC}
+.shots{display:grid;grid-template-columns:1fr;gap:42px}
+figure img{width:100%;display:block;border:1px solid #1D2227}
+figcaption{display:grid;grid-template-columns:240px 1fr;gap:20px;margin-top:12px}
+figcaption b{font-size:1.02rem}
+figcaption span{color:#D2D7DC;max-width:80ch}
+figcaption a{font:12px "B612 Mono",monospace;color:var(--mute);display:block;margin-top:4px}
+.arch{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px}
+.arch .strip h3{margin-bottom:6px}
+.arch ul{list-style:none;font-size:13.5px;color:#3D3829}
+.arch li{padding:3px 0;border-top:1px solid var(--paper-rule)}
+.ms{counter-reset:m}
+.ms .strip{display:grid;grid-template-columns:70px 1fr 300px;gap:18px;align-items:start}
+.ms .tag{font:700 13px "B612 Mono",monospace}
+.ms .exit{font-size:13px;color:#3D3829;border-left:1px solid var(--paper-rule);padding-left:14px}
+.ms .exit b{display:block;font-size:11px;letter-spacing:.1em;color:var(--paper-mute);margin-bottom:2px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11px;letter-spacing:.12em;color:var(--faint);font-weight:400;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top;color:#D2D7DC}
+td:first-child{color:var(--text);font-weight:700;white-space:nowrap}
+.ask{border:1px solid var(--clear);padding:22px 24px;margin:8px 0 70px}
+.ask ol{padding-left:22px;color:#D2D7DC}
+.ask li{margin:6px 0}
+footer{color:var(--faint);font-size:12.5px;padding:0 0 40px}
+@media (max-width:900px){.grid2,.arch{grid-template-columns:1fr}.ms .strip{grid-template-columns:1fr}.ms .exit{border:0;padding:0}figcaption{grid-template-columns:1fr;gap:4px}.vocab{grid-template-columns:1fr}.vocab dt{border-bottom:0;padding-bottom:0}h1{font-size:1.7rem}}
+</style></head>
+<body>
+<header><div class="wrap">
+ <h1>Desktop git client: plan and wireframes</h1>
+ <p>A macOS and Linux git client for daily use: commit graph, the full git flow, and GitHub and Bitbucket pull requests and issues in one window. Fast on huge repos, no account, keyboard-first, and every write is previewed and undoable. The name is still open; the wireframes use a synthetic demo repo.</p>
+ <div class="status"><span class="on">Plan: awaiting your approval</span><span>Stack: Tauri 2 · Rust · React · TypeScript</span><span>Forges v1: GitHub, Bitbucket</span><span>No code written yet</span></div>
+</div></header>
+
+<main class="wrap">
+<section>
+ <h2>Visual direction: Flight Strip Board</h2>
+ <p>Taken from air-traffic control: every flight is a printed paper strip in a holder, racked in bays, and an instruction counts only after it is read back. Only the form is borrowed. Every label stays in plain git words.</p>
+ <div class="grid2">
+  <div>
+   <div class="strip" style="--h:var(--l1)"><h3>Thesis</h3><p>Every branch, PR and issue is a strip in a bay. Every git operation is a clearance you read back before it runs.</p></div>
+   <div class="strip" style="--h:var(--clear)"><h3>Signature interaction: clearance and read-back</h3><p>Any write (rebase, merge, reset, push, branch from issue) goes to the bottom bar first, with what will actually happen: commits replayed, predicted conflicts, whether a force-push is needed, and how to undo it. Enter runs it, Esc cancels. Each run is saved in the journal, so it can be undone.</p></div>
+   <div class="strip blue" style="--h:var(--l3)"><h3>Borrowed from the other options</h3><p>A strip that changes on fetch keeps a red mark until you have seen it. Ink on paper, with color only where there is state. One column grid across every bay. A branch keeps one lane color in the graph, its holder, its PR and its conflicts.</p></div>
+  </div>
+  <div>
+   <div class="chips">
+    <div><i style="background:#2F363D"></i>bay #2F363D</div><div><i style="background:#E8DDC2"></i>strip #E8DDC2</div><div><i style="background:#C7D8E6"></i>PR strip #C7D8E6</div><div><i style="background:#16191C"></i>ink #16191C</div><div><i style="background:#C93A2E"></i>pencil #C93A2E</div><div><i style="background:#E0A526"></i>clearance #E0A526</div>
+   </div>
+   <p class="lead" style="margin-bottom:10px">Type: <b>B612</b> and <b>B612 Mono</b>, the open-licensed typeface Airbus commissioned for cockpit displays, built to stay legible over long shifts. Mono is used only for code, SHAs, paths and times.</p>
+   <dl class="vocab">
+    <dt>Bay</dt><dd>A panel: History, Changes, PRs, Issues, Stash, Branches (keys 1 to 6)</dd>
+    <dt>Strip</dt><dd>A row: one commit, file, PR or issue, on one shared column grid</dd>
+    <dt>Holder color</dt><dd>The branch's lane identity, the same everywhere</dd>
+    <dt>Offset strip</dt><dd>Waiting on you: review requested, HEAD</dd>
+    <dt>Red mark</dt><dd>Changed since you last looked</dd>
+    <dt>Journal</dt><dd>Undo history of every clearance, backed by the reflog</dd>
+   </dl>
+  </div>
+ </div>
+</section>
+
+<section>
+ <h2>Wireframes</h2>
+ <p>Seven screens at 1440 × 900. These are structural wireframes in the chosen world, not final visuals. Click a screen to open the live HTML.</p>
+ <div class="shots">
+  <figure><a href="screens.html?s=history"><img src="png/history.png" alt="History bay with commit graph, PR-linked commit detail and diff"></a><figcaption><b>1 · History</b><span>The commit graph is the main bay. Strips use virtualized rows, and lanes run in the left margin with each branch's holder color. HEAD is the offset strip. The detail dock shows the message, files and an inline diff. Cherry-pick, revert and branch-here all go through a clearance.<a href="screens.html?s=history">screens.html?s=history</a></span></figcaption></figure>
+  <figure><a href="screens.html?s=changes"><img src="png/changes.png" alt="Changes bay with unstaged and staged files, hunk staging and commit composer"></a><figcaption><b>2 · Changes and commit</b><span>Unstaged and staged files, with staging by hunk or by line (S stages, X discards and keeps a recoverable copy). The commit composer sits at the bottom with a summary length counter, amend, and ⌘ Enter to commit.<a href="screens.html?s=changes">screens.html?s=changes</a></span></figcaption></figure>
+  <figure><a href="screens.html?s=prs"><img src="png/prs.png" alt="Pull request board with strips in Draft, Awaiting review, Changes requested and Approved bays"></a><figcaption><b>3 · Pull requests</b><span>GitHub and Bitbucket PRs on one board, sorted by state. Offset strips are waiting on you, and a red outline means something changed since you last looked. Lists are cached so they work offline.<a href="screens.html?s=prs">screens.html?s=prs</a></span></figcaption></figure>
+  <figure><a href="screens.html?s=review"><img src="png/review.png" alt="PR review with diff, inline comment thread, checks, reviews and squash-merge clearance"></a><figcaption><b>4 · PR review and merge</b><span>Diff with inline threads, plus a "since my review" filter. The dock shows checks, reviews and merge method. The merge itself is a clearance: it shows what will be squashed, whether checks and approvals are met, branch deletion, and the undo path.<a href="screens.html?s=review">screens.html?s=review</a></span></figcaption></figure>
+  <figure><a href="screens.html?s=issues"><img src="png/issues.png" alt="Issues bay with filters, issue detail and create-branch clearance"></a><figcaption><b>5 · Issues</b><span>Issues assigned to you, with labels, assignee and linked branch. The detail view offers "work on it": a named branch from main, read back before it is checked out, with the PR linked to the issue.<a href="screens.html?s=issues">screens.html?s=issues</a></span></figcaption></figure>
+  <figure><a href="screens.html?s=conflict"><img src="png/conflict.png" alt="Conflict resolver during rebase with ours, theirs and editable result"></a><figcaption><b>6 · Conflict resolver</b><span>Shown during a rebase: progress through the commits, conflicted files, then ours, theirs and an editable result (keys 1 to 4 pick, n and p jump between conflicts). Continue stays disabled until everything is resolved. Abort is kept apart from the other buttons and says what it restores.<a href="screens.html?s=conflict">screens.html?s=conflict</a></span></figcaption></figure>
+  <figure><a href="screens.html?s=palette"><img src="png/palette.png" alt="Command palette over history with rebase action selected and read-back below"></a><figcaption><b>7 · Command palette</b><span>⌘K reaches every action, branch, PR and issue. The highlighted action shows its read-back live in the clearance bar, so you see the result while you type. Running without the read-back is a setting, off by default.<a href="screens.html?s=palette">screens.html?s=palette</a></span></figcaption></figure>
+ </div>
+</section>
+
+<section>
+ <h2>Architecture</h2>
+ <p>A Rust core owns git, the graph layout and safety. The web UI only renders and sends intents, and everything crosses a typed Tauri IPC layer.</p>
+ <div class="arch">
+  <div class="strip" style="--h:var(--l1)"><h3>UI · React + TypeScript</h3><ul><li>Bays, strips and docks from one token set</li><li>Virtualized history: viewport rows plus overscan; lanes drawn on canvas</li><li>Keyboard layer and command palette (one action registry)</li><li>Forge data via query cache; offline reads from the core cache</li></ul></div>
+  <div class="strip" style="--h:var(--clear)"><h3>Core · Rust</h3><ul><li><b>Reads</b> with gitoxide (gix): log, refs, status, diff, commit-graph</li><li><b>Writes</b> through the system git CLI, so hooks, config, signing and credential helpers work as usual</li><li><b>Graph engine</b>: lane allocation streamed in windows of commits</li><li><b>Clearance planner</b>: dry runs (git merge-tree) predict conflicts</li><li><b>Journal</b>: ref snapshots before and after each op, used for undo</li><li>Watches .git for changes made outside the app</li></ul></div>
+  <div class="strip blue" style="--h:var(--l3)"><h3>Forges and storage</h3><ul><li>One Forge trait: GitHub (GraphQL + REST), Bitbucket Cloud (REST 2.0)</li><li>Tokens in the OS keychain (macOS Keychain, Linux Secret Service)</li><li>SQLite cache for PRs, issues and the journal</li><li>No account, no telemetry by default</li></ul></div>
+ </div>
+</section>
+
+<section class="ms">
+ <h2>Milestones</h2>
+ <p>Each milestone is usable on its own. Performance numbers are targets to measure against, not claims.</p>
+ <div class="strip"><span class="tag">M0</span><div><h3>Foundation</h3><p>Tauri scaffold, repo open and recents, design tokens, bays shell, keyboard layer, command palette skeleton, CI for macOS and Linux.</p></div><div class="exit"><b>Done when</b>An empty repo opens on both OSes; every bay is reachable by key.</div></div>
+ <div class="strip" style="--h:var(--l1)"><span class="tag">M1</span><div><h3>History</h3><p>Graph engine, virtualized strips, commit detail, diff viewer (unified and split, word-level), search and filters.</p></div><div class="exit"><b>Done when</b>linux.git (1.3M commits) scrolls smoothly; first rows under 300 ms (target).</div></div>
+ <div class="strip" style="--h:var(--l1)"><span class="tag">M2</span><div><h3>Changes</h3><p>Status, hunk and line staging, commit and amend, stash list with an apply preview, discard into the journal.</p></div><div class="exit"><b>Done when</b>A full day of committing works without the terminal.</div></div>
+ <div class="strip" style="--h:var(--clear)"><span class="tag">M3</span><div><h3>Clearances and branch flow</h3><p>Checkout, branch, merge, rebase, cherry-pick, reset, fetch, pull and push, all through read-back, with undo from the journal.</p></div><div class="exit"><b>Done when</b>Every write has a read-back and an undo, covered by tests.</div></div>
+ <div class="strip" style="--h:var(--pencil)"><span class="tag">M4</span><div><h3>Conflicts and interactive rebase</h3><p>Three-way resolver, rebase and merge progress, abort and continue; interactive rebase by drag and by keyboard.</p></div><div class="exit"><b>Done when</b>A 20-commit rebase with conflicts can be finished without leaving the app.</div></div>
+ <div class="strip blue" style="--h:var(--l3)"><span class="tag">M5</span><div><h3>GitHub and Bitbucket</h3><p>Accounts through the keychain, PR board, PR review (threads, approve, request changes), checks and pipelines, merge clearance, issues, branch from issue, change marks on fetch.</p></div><div class="exit"><b>Done when</b>A full PR cycle works on both forges, offline reads included.</div></div>
+ <div class="strip"><span class="tag">M6</span><div><h3>Ship</h3><p>Settings, remotes, tags, signing status, a light theme variant if needed, .dmg plus AppImage, .deb and .rpm, signed auto-update.</p></div><div class="exit"><b>Done when</b>Installers are signed and auto-update works on both OSes.</div></div>
+</section>
+
+<section>
+ <h2>Decisions that need your approval</h2>
+ <table>
+  <tr><th>TOPIC</th><th>PROPOSAL</th><th>WHY IT MATTERS</th></tr>
+  <tr><td>Dependencies</td><td>gix, keyring, notify, rusqlite, reqwest, serde; React, Vite, TanStack Query, Zustand</td><td>Your rules say to ask before adding dependencies</td></tr>
+  <tr><td>Minimum git</td><td>git 2.38 or newer on the user's machine</td><td>Needed for merge-tree conflict prediction</td></tr>
+  <tr><td>Name</td><td>Undecided; the wireframes avoid one</td><td>Affects the bundle id, keychain service name and installers</td></tr>
+  <tr><td>Light theme</td><td>Slate bay only for v1; consider a light variant in M6</td><td>Two token sets double the visual QA</td></tr>
+  <tr><td>Out of v1</td><td>Windows, GitLab, Gitea/Forgejo, LFS locking, submodule editing</td><td>Keeps v1 focused on the four differentiators</td></tr>
+ </table>
+</section>
+
+<div class="ask">
+ <h2>Next step</h2>
+ <p class="lead" style="margin-bottom:8px">Confirm or correct, and I will start M0:</p>
+ <ol><li>The Flight Strip Board direction and the seven screens</li><li>The architecture split: gix for reads, the git CLI for writes</li><li>The milestone order, and the dependency list above</li></ol>
+</div>
+</main>
+<footer class="wrap">All repository names, people, commits, PRs and issues in the wireframes are synthetic demo data.</footer>
+</body></html>

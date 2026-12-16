@@ -1,0 +1,17 @@
+[package]
+name = "visor-git"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+visor-model = { path = "../model" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+gix = { version = "0.91", default-features = false, features = ["max-performance", "parallel", "revision", "status", "mailmap", "blob-diff", "index", "dirwalk", "sha1"] }
+similar = { version = "3", features = ["unicode"] }
+
+[dev-dependencies]
+tempfile.workspace = true

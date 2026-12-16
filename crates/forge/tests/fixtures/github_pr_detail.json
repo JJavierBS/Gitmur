@@ -1,0 +1,11 @@
+{"data":{"viewer":{"login":"octo"},"repository":{"mergeCommitAllowed":true,"squashMergeAllowed":true,"rebaseMergeAllowed":false,
+ "pullRequest":{"number":228,"title":"Rewrite graph layout engine","state":"OPEN","isDraft":false,"url":"https://github.com/acme/widgets/pull/228",
+  "createdAt":"2026-03-01T10:00:00Z","updatedAt":"2026-03-04T09:15:30Z","headRefName":"feat/graph-engine","baseRefName":"main","headRefOid":"1111111111111111111111111111111111111111",
+  "author":{"login":"octo"},"comments":{"totalCount":3},"assignees":{"nodes":[]},"participants":{"nodes":[]},
+  "reviewRequests":{"nodes":[{"requestedReviewer":{"login":"zed"}}]},
+  "latestReviews":{"nodes":[{"state":"CHANGES_REQUESTED","author":{"login":"mona"}}]},
+  "commits":{"totalCount":4,"nodes":[{"commit":{"statusCheckRollup":{"contexts":{"totalCount":1,"nodes":[{"__typename":"CheckRun","name":"test","status":"COMPLETED","conclusion":"FAILURE","detailsUrl":"https://ci/2","title":"2 failed"}]}}}}]},
+  "body":"Replaces the lane allocator.","mergeable":"MERGEABLE",
+  "files":{"nodes":[{"path":"src/graph.rs","additions":120,"deletions":40,"changeType":"MODIFIED"},{"path":"src/lane.rs","additions":30,"deletions":0,"changeType":"ADDED"}]},
+  "reviewThreads":{"nodes":[{"id":"T1","isResolved":false,"isOutdated":false,"path":"src/graph.rs","line":42,"originalLine":40,
+    "comments":{"nodes":[{"id":"C1","author":{"login":"mona"},"body":"Why a Vec here?","createdAt":"2026-03-03T08:00:00Z"}]}}]}}}}}

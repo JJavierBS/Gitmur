@@ -1,0 +1,72 @@
+/* Live line tokens. A branch's color is its identity; --live is the color of the branch you are on. */
+@property --live { syntax: "<color>"; inherits: true; initial-value: #ffca23; }
+
+:root {
+  --ground: #1d1824;
+  --ground-deep: #17131d;
+  --ground-line: #2f2739;
+  --raised: #352c41;
+  --edge: #40364d;
+  --edge-strong: #594c69;
+  --text: #f6f1f9;
+  --soft: #d6cce0;
+  --mute: #b3a6c1;
+  --faint: #a093af;
+
+  --surface: #282131;
+  --surface-2: #332a3f;
+  --well: #1a1521;
+  --rule: #40364d;
+  --ink: #f6f1f9;
+  --ink-mute: #b3a6c1;
+  --pr: #282131;
+  --pr-rule: #40364d;
+  --pr-mute: #b3a6c1;
+  --fail: #472329;
+  --fail-rule: #7a3a40;
+
+  --on-color: #1b1522;
+  --alert: #ff8a80;
+  --alert-solid: #ff6b5e;
+  --good: #5fe3a1;
+  --warn: #ffca23;
+
+  --add: #1c3b32;
+  --add-em: #2a6650;
+  --del: #4a232d;
+  --del-em: #84374a;
+
+  --lit: #fcf9ff;
+  --lit-ink: #1d1824;
+  --lit-mute: #62566e;
+
+  /* Every pair is at least 0.14 apart in OKLab, and none is near --alert-solid. */
+  --lane-0: #ffca23;
+  --lane-1: #14d3f7;
+  --lane-2: #da8a11;
+  --lane-3: #fd54ad;
+  --lane-4: #599ffd;
+  --lane-5: #cb6cff;
+  --lane-6: #06b995;
+  --lane-7: #fda1a0;
+  --lane-8: #b6fb3a;
+  --lane-9: #a1bd10;
+  --lane-10: #c9adfd;
+  --lane-11: #72fed7;
+
+  --font: system-ui, -apple-system, "Ubuntu", "Cantarell", "Segoe UI", "DejaVu Sans", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, "Ubuntu Mono", "DejaVu Sans Mono", monospace;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --t: 180ms;
+
+  --r-s: 8px;
+  --r-m: 12px;
+  --r-l: 16px;
+  --r-full: 999px;
+
+  --row: 34px;
+  --gap: 2px;
+  --rail-w: 236px;
+  --dock-w: clamp(330px, 29vw, 460px);
+  color-scheme: dark;
+}

@@ -1,0 +1,475 @@
+// Mirror of crates/core/src/model.rs. Keep both in sync.
+
+export type Oid = string;
+/** Unix time in seconds. */
+export type Timestamp = number;
+
+export interface RepoInfo {
+  path: string;
+  name: string;
+  head: HeadInfo;
+  state: RepoState;
+  upstream: string | null;
+  ahead: number;
+  behind: number;
+  remotes: RemoteInfo[];
+  commitCount: number;
+}
+
+export interface HeadInfo {
+  branch: string | null;
+  detached: boolean;
+  oid: Oid | null;
+  unborn: boolean;
+}
+
+export type RepoState =
+  | { kind: "clean" }
+  | { kind: "merging"; head: string | null }
+  | { kind: "rebasing"; step: number; total: number; onto: string | null; branch: string | null; stoppedAt: Oid | null }
+  | { kind: "cherryPicking"; oid: Oid | null }
+  | { kind: "reverting"; oid: Oid | null }
+  | { kind: "bisecting" };
+
+export interface RemoteInfo {
+  name: string;
+  url: string;
+  forge: ForgeRepo | null;
+}
+
+export type ForgeKind = "github" | "bitbucket";
+
+export interface ForgeRepo {
+  kind: ForgeKind;
+  owner: string;
+  repo: string;
+}
+
+export type RefKind = "local" | "remote" | "tag" | "stash";
+
+export interface RefInfo {
+  name: string;
+  short: string;
+  kind: RefKind;
+  target: Oid;
+  upstream: string | null;
+  ahead: number | null;
+  behind: number | null;
+  isHead: boolean;
+  color: number;
+  lastCommitTime: Timestamp | null;
+}
+
+// graph
+
+export interface Seg {
+  from: number;
+  to: number;
+  color: number;
+}
+
+export interface GraphRow {
+  oid: Oid;
+  shortOid: string;
+  summary: string;
+  authorName: string;
+  authorEmail: string;
+  time: Timestamp;
+  parents: Oid[];
+  lane: number;
+  color: number;
+  upper: Seg[];
+  lower: Seg[];
+  refs: string[];
+  isMerge: boolean;
+}
+
+export interface GraphChunk {
+  start: number;
+  rows: GraphRow[];
+  total: number;
+  maxLanes: number;
+  generation: number;
+}
+
+export type GraphScope = "all" | "current" | "mine";
+
+// commits & diffs
+
+export interface Signature {
+  name: string;
+  email: string;
+  time: Timestamp;
+}
+
+export type ChangeStatus =
+  | "added"
+  | "modified"
+  | "deleted"
+  | "renamed"
+  | "copied"
+  | "typeChange"
+  | "untracked"
+  | "conflicted";
+
+export interface FileChange {
+  path: string;
+  oldPath: string | null;
+  status: ChangeStatus;
+  additions: number;
+  deletions: number;
+  binary: boolean;
+}
+
+export interface CommitDetail {
+  oid: Oid;
+  summary: string;
+  body: string;
+  author: Signature;
+  committer: Signature;
+  parents: Oid[];
+  files: FileChange[];
+  refs: string[];
+  signed: boolean | null;
+}
+
+export type LineKind = "context" | "add" | "del";
+
+export interface DiffLine {
+  kind: LineKind;
+  oldNo: number | null;
+  newNo: number | null;
+  text: string;
+  /** Byte ranges in `text` that changed (word-level highlight). */
+  emphasis: [number, number][];
+}
+
+export interface Hunk {
+  header: string;
+  oldStart: number;
+  oldLines: number;
+  newStart: number;
+  newLines: number;
+  lines: DiffLine[];
+}
+
+export interface FileDiff {
+  path: string;
+  oldPath: string | null;
+  status: ChangeStatus;
+  binary: boolean;
+  tooLarge: boolean;
+  hunks: Hunk[];
+}
+
+export type DiffSource = "unstaged" | "staged";
+
+// working tree
+
+export interface WorkingStatus {
+  staged: FileChange[];
+  unstaged: FileChange[];
+  conflicted: FileChange[];
+}
+
+export interface LineSelection {
+  path: string;
+  source: DiffSource;
+  hunk: number;
+  /** Indices into Hunk.lines; empty = whole hunk. */
+  lines: number[];
+}
+
+export interface StashEntry {
+  index: number;
+  oid: Oid;
+  message: string;
+  branch: string | null;
+  time: Timestamp;
+  files: FileChange[];
+}
+
+// conflicts
+
+export interface ConflictHunk {
+  index: number;
+  startLine: number;
+  ours: string[];
+  base: string[] | null;
+  theirs: string[];
+}
+
+export interface ConflictFile {
+  path: string;
+  oursLabel: string;
+  theirsLabel: string;
+  merged: string;
+  hunks: ConflictHunk[];
+  binary: boolean;
+}
+
+export type ConflictPick = "ours" | "theirs" | "bothOursFirst" | "bothTheirsFirst";
+
+// operations and clearances
+
+export type ResetMode = "soft" | "mixed" | "hard";
+export type ForcePush = "none" | "withLease";
+export type TodoAction = "pick" | "reword" | "edit" | "squash" | "fixup" | "drop";
+
+export interface TodoItem {
+  action: TodoAction;
+  oid: Oid;
+  summary: string;
+  message: string | null;
+}
+
+export type MergeMethod = "merge" | "squash" | "rebase";
+
+export type Operation =
+  | { kind: "checkout"; target: string }
+  | { kind: "createBranch"; name: string; from: string; checkout: boolean }
+  | { kind: "deleteBranch"; name: string; force: boolean }
+  | { kind: "renameBranch"; from: string; to: string }
+  | { kind: "deleteRemoteBranch"; remote: string; branch: string }
+  | { kind: "merge"; target: string; noFf: boolean }
+  | { kind: "rebase"; onto: string }
+  | { kind: "interactiveRebase"; onto: string; todo: TodoItem[] }
+  | { kind: "cherryPick"; oids: Oid[] }
+  | { kind: "revert"; oid: Oid }
+  | { kind: "reset"; target: string; mode: ResetMode }
+  | { kind: "fetch"; remote: string | null; prune: boolean }
+  | { kind: "pull"; rebase: boolean }
+  | { kind: "push"; remote: string; branch: string; force: ForcePush; setUpstream: boolean }
+  | { kind: "stashPush"; message: string | null; includeUntracked: boolean }
+  | { kind: "stashApply"; index: number; pop: boolean }
+  | { kind: "stashDrop"; index: number }
+  | { kind: "discard"; paths: string[] }
+  | { kind: "discardLines"; selection: LineSelection }
+  | { kind: "createTag"; name: string; target: string; message: string | null }
+  | { kind: "deleteTag"; name: string }
+  | { kind: "addRemote"; name: string; url: string }
+  | { kind: "removeRemote"; name: string }
+  | { kind: "continue" }
+  | { kind: "abort" }
+  | { kind: "skip" }
+  | { kind: "mergePullRequest"; forge: ForgeKind; number: number; method: MergeMethod; deleteBranch: boolean }
+  | { kind: "undo"; journalId: string };
+
+export type Tone = "neutral" | "good" | "warn" | "danger";
+
+export interface ReadbackItem {
+  label: string;
+  value: string;
+  tone: Tone;
+}
+
+export interface Clearance {
+  id: string;
+  operation: Operation;
+  title: string;
+  readback: ReadbackItem[];
+  undo: string;
+  blocked: string | null;
+  destructive: boolean;
+  needsNetwork: boolean;
+}
+
+export interface OpOutcome {
+  journalId: string | null;
+  message: string;
+  stopped: boolean;
+  repo: RepoInfo;
+}
+
+export interface RefSnapshot {
+  name: string;
+  oid: Oid | null;
+}
+
+export interface JournalEntry {
+  id: string;
+  time: Timestamp;
+  title: string;
+  kind: string;
+  headBefore: string | null;
+  headAfter: string | null;
+  refsBefore: RefSnapshot[];
+  refsAfter: RefSnapshot[];
+  worktreeBackup: Oid | null;
+  undoable: boolean;
+  undone: boolean;
+}
+
+// forges
+
+export interface Account {
+  kind: ForgeKind;
+  username: string;
+  source: string;
+}
+
+export type PrState = "open" | "draft" | "merged" | "closed";
+export type PrColumn = "draft" | "awaitingReview" | "changesRequested" | "approved" | "closed";
+export type CheckState = "passed" | "failed" | "pending" | "skipped" | "none";
+
+export interface ChecksSummary {
+  state: CheckState;
+  total: number;
+  passed: number;
+  failed: number;
+  pending: number;
+}
+
+export interface ReviewSummary {
+  approvals: number;
+  changesRequested: number;
+  requestedFromMe: boolean;
+}
+
+export interface PullRequest {
+  forge: ForgeKind;
+  number: number;
+  title: string;
+  state: PrState;
+  column: PrColumn;
+  author: string;
+  sourceBranch: string;
+  targetBranch: string;
+  url: string;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+  checks: ChecksSummary;
+  reviews: ReviewSummary;
+  mine: boolean;
+  changedSinceSeen: boolean;
+  changeNote: string | null;
+}
+
+export interface Check {
+  name: string;
+  state: CheckState;
+  url: string | null;
+  detail: string | null;
+}
+
+export type ReviewState = "approved" | "changesRequested" | "commented" | "pending" | "dismissed";
+
+export interface Reviewer {
+  login: string;
+  state: ReviewState;
+}
+
+export interface Comment {
+  id: string;
+  author: string;
+  body: string;
+  createdAt: Timestamp;
+}
+
+export interface ReviewThread {
+  id: string;
+  path: string | null;
+  line: number | null;
+  resolved: boolean;
+  outdated: boolean;
+  comments: Comment[];
+}
+
+export interface PrDetail {
+  pr: PullRequest;
+  body: string;
+  commits: number;
+  headOid: Oid | null;
+  files: FileChange[];
+  checks: Check[];
+  reviewers: Reviewer[];
+  threads: ReviewThread[];
+  mergeable: boolean | null;
+  mergeMethods: MergeMethod[];
+}
+
+export type ReviewEvent = "approve" | "requestChanges" | "comment";
+
+export interface Label {
+  name: string;
+  color: string | null;
+}
+
+export type IssueState = "open" | "closed";
+
+export interface Issue {
+  forge: ForgeKind;
+  number: number;
+  title: string;
+  state: IssueState;
+  labels: Label[];
+  assignees: string[];
+  author: string;
+  milestone: string | null;
+  comments: number;
+  url: string;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+  linkedBranch: string | null;
+}
+
+export interface IssueDetail {
+  issue: Issue;
+  body: string;
+  comments: Comment[];
+  suggestedBranch: string;
+}
+
+export interface IssueFilter {
+  state: IssueState;
+  assignedToMe: boolean;
+  label: string | null;
+  search: string | null;
+}
+
+export type PrFilter = "involvesMe" | "open" | "merged";
+
+export interface Cached<T> {
+  items: T;
+  fetchedAt: Timestamp;
+  stale: boolean;
+  error: string | null;
+}
+
+// app
+
+export interface RecentRepo {
+  path: string;
+  name: string;
+  openedAt: Timestamp;
+}
+
+export interface Settings {
+  skipReadback: boolean;
+  journalRetentionDays: number;
+  fetchIntervalMinutes: number;
+  diffContextLines: number;
+}
+
+export interface RepoChanged {
+  path: string;
+  refs: boolean;
+  index: boolean;
+  worktree: boolean;
+}
+
+export interface IpcError {
+  kind:
+    | "notARepo"
+    | "git"
+    | "invalid"
+    | "notFound"
+    | "staleClearance"
+    | "blocked"
+    | "noAccount"
+    | "network"
+    | "forge"
+    | "io"
+    | "storage";
+  message: string;
+}
