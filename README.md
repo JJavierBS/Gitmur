@@ -42,6 +42,13 @@ cargo test --workspace
 pnpm typecheck && pnpm test && pnpm build
 ```
 
+## Editing files
+
+Press `E` on an open file to edit the version in your working tree, and `Ctrl+S` (`Cmd+S`) to save it.
+A save never overwrites a change made in another program without asking, and it can be undone from the
+journal. Unsaved text is kept when you switch files or quit. Binary files, files over 2 MB and text that
+is not UTF-8 stay read-only.
+
 ## Accounts
 
 No sign-in. Add a GitHub token or a Bitbucket API token (with your Atlassian email) in Settings,

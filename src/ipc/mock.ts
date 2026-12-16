@@ -134,6 +134,10 @@ async function dispatch(cmd: string, a: Record<string, unknown>): Promise<unknow
       return repoOf(a).workingStatus();
     case "working_diff":
       return repoOf(a).workingDiff(String(a.path), a.source as T.DiffSource);
+    case "open_file":
+      return repoOf(a).openFile(String(a.path));
+    case "save_file":
+      return repoOf(a).saveFile(String(a.path), String(a.text), String(a.version));
     case "stage":
       return repoOf(a).stage(a.paths as string[]);
     case "unstage":

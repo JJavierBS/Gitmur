@@ -17,6 +17,7 @@ import type { GraphRow, GraphScope, RefKind } from "../../ipc/types";
 import { DEFAULT_GEOMETRY, graphColumnWidth, laneX, traceBranch } from "../../lib/graphGeometry";
 import { laneVar } from "../../lib/lanes";
 import { age, grouped } from "../../lib/time";
+import { unsavedPaths, useEditor } from "../../state/editor";
 import { useApp } from "../../state/app";
 import { errorMessage } from "../../state/query";
 import type { BayProps } from "../registry";
@@ -170,7 +171,10 @@ export function HistoryBay({ repo, info }: BayProps) {
   const file = useHistory((s) => s.file);
   const wipPath = useChanges((s) => s.path);
   const status = useStatus(repo).data;
+  const drafts = useEditor((s) => s.files);
+  const unsaved = useMemo(() => unsavedPaths(drafts, repo).length, [drafts, repo]);
   const pending = useMemo(() => summarizeStatus(status), [status]);
+  const hasWork = pending.files + unsaved > 0;
   const { cache, snap } = useGraph(repo, scope);
   const refs = useRefs(repo);
   const total = snap.total ?? 0;
@@ -217,7 +221,7 @@ export function HistoryBay({ repo, info }: BayProps) {
     if (!status) return;
     const first = !greeted.has(repo);
     greeted.add(repo);
-    if (pending.files > 0) {
+    if (hasWork) {
       if (first && !useHistory.getState().jump) selectWip();
     } else if (useHistory.getState().wip) {
       // Either a commit, whose new HEAD arrives a moment after the clean status, or a discard.
@@ -225,7 +229,7 @@ export function HistoryBay({ repo, info }: BayProps) {
       select(0, null);
       if (headOid) jumpTo(headOid);
     }
-  }, [repo, status, pending.files, headOid, select, selectWip, jumpTo]);
+  }, [repo, status, hasWork, headOid, select, selectWip, jumpTo]);
 
   useEffect(() => {
     const genChanged = lastGen.current !== null && snap.generation !== lastGen.current;
@@ -260,7 +264,7 @@ export function HistoryBay({ repo, info }: BayProps) {
     {
       move: (d) => {
         if (wip) d > 0 && go(0);
-        else if (d < 0 && sel === 0 && pending.files > 0) selectWip();
+        else if (d < 0 && sel === 0 && hasWork) selectWip();
         else go(step(sel, d, total));
       },
       edge: (w) => go(w === "top" ? 0 : total - 1),
@@ -328,7 +332,7 @@ export function HistoryBay({ repo, info }: BayProps) {
   const trace = !wip && selRow && items.length && sel >= first && sel <= last ? traceBranch((i) => cache.getRow(i), sel, first, last) : null;
   const traceTop = items.find((it) => it.index === sel)?.top ?? 0;
   const grown = useGrowth(`${repo}:${scope}`, snap.total);
-  const link = pending.files > 0 ? headLink((i) => cache.getRow(i), headOid, Math.min(total, 400)) : null;
+  const link = hasWork ? headLink((i) => cache.getRow(i), headOid, Math.min(total, 400)) : null;
   const shownPath = diffOpen ? (wip ? wipPath : file) : null;
   const back = (
     <Button size="sm" keyLabel="Esc" onClick={closeDiff}>
@@ -391,7 +395,7 @@ export function HistoryBay({ repo, info }: BayProps) {
           <span className="r">Age</span>
           <span className="r c-sha">SHA</span>
         </div>
-        {pending.files > 0 && <WipRow summary={pending} lane={link?.lane ?? 0} selected={wip} onPick={selectWip} />}
+        {hasWork && <WipRow summary={pending} unsaved={unsaved} lane={link?.lane ?? 0} selected={wip} onPick={selectWip} />}
         {cache.errorOf(cache.chunkIndexOf(first)) ? (
           <ErrorStrip error={cache.errorOf(cache.chunkIndexOf(first))} title="Could not load history" onRetry={() => cache.reset()} />
         ) : snap.total === 0 ? (

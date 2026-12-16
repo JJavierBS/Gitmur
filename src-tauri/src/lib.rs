@@ -67,6 +67,8 @@ pub fn run() {
             commands::commit_file_diff,
             commands::working_status,
             commands::working_diff,
+            commands::open_file,
+            commands::save_file,
             commands::stage,
             commands::unstage,
             commands::stage_lines,

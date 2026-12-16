@@ -432,6 +432,23 @@ export class DemoRepo {
     return { path, oldPath: null, status, binary: false, tooLarge: false, hunks: diffLines(a ?? [], b ?? []) };
   }
 
+  openFile(path: string): T.EditableFile {
+    const f = this.work.get(path);
+    if (f && !f.work) fail("notFound", `${path} is not in the working tree`);
+    const text = (f?.work ?? GRAPH_ROWS_BASE).join("\n") + "\n";
+    return { path, text, version: String(text.length) + [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7), crlf: false };
+  }
+
+  saveFile(path: string, text: string, version: string): T.EditableFile {
+    if (this.openFile(path).version !== version) fail("blocked", `${path} changed on disk since you opened it`);
+    const f = this.work.get(path) ?? { head: [...GRAPH_ROWS_BASE], index: [...GRAPH_ROWS_BASE], work: null };
+    f.work = text.replace(/\n$/, "").split("\n");
+    this.work.set(path, f);
+    this.tidy(path);
+    this.changed(false);
+    return this.openFile(path);
+  }
+
   private tidy(path: string) {
     const f = this.work.get(path);
     if (f && same(f.head, f.index) && same(f.index, f.work)) this.work.delete(path);

@@ -1,6 +1,7 @@
 import { EmptyState } from "../../components/EmptyState";
 import { Kbd } from "../../components/Kbd";
 import { useStatus } from "../../hooks/data";
+import { draftKey, useEditor } from "../../state/editor";
 import type { BayProps } from "../registry";
 import { ChangesPanel } from "./ChangesPanel";
 import { useChanges } from "./store";
@@ -9,6 +10,7 @@ import { WorkingDiff } from "./WorkingDiff";
 export function ChangesBay({ repo, info }: BayProps) {
   const status = useStatus(repo).data;
   const path = useChanges((s) => s.path);
+  const editing = useEditor((e) => !!path && !!e.files[draftKey(repo, path)]);
   const clean = !!status && status.unstaged.length + status.staged.length + status.conflicted.length === 0;
   return (
     <div className="bay-grid changes">
@@ -16,7 +18,7 @@ export function ChangesBay({ repo, info }: BayProps) {
         <ChangesPanel repo={repo} info={info} bay="changes" />
       </section>
       <section className="pane diff-pane" aria-label="Diff">
-        {clean ? (
+        {clean && !editing ? (
           <EmptyState title="Working tree clean">
             <p>Edit files in your editor; they show up here as soon as they change.</p>
             <p>

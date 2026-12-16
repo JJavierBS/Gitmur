@@ -55,6 +55,9 @@ export const api = {
   workingStatus: (repo: string) => call<T.WorkingStatus>("working_status", { repo }),
   workingDiff: (repo: string, path: string, source: T.DiffSource) =>
     call<T.FileDiff>("working_diff", { repo, path, source }),
+  openFile: (repo: string, path: string) => call<T.EditableFile>("open_file", { repo, path }),
+  saveFile: (repo: string, path: string, text: string, version: string) =>
+    call<T.EditableFile>("save_file", { repo, path, text, version }),
   stage: (repo: string, paths: string[]) => call<void>("stage", { repo, paths }),
   unstage: (repo: string, paths: string[]) => call<void>("unstage", { repo, paths }),
   stageLines: (repo: string, selection: T.LineSelection) => call<void>("stage_lines", { repo, selection }),

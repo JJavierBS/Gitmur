@@ -14,6 +14,7 @@ import { step, useNavList } from "../../hooks/useListSelection";
 import type { DiffSource, FileChange, RepoInfo } from "../../ipc/types";
 import { useApp } from "../../state/app";
 import { requestClearance } from "../../state/clearance";
+import { draftKey, unsavedPaths, useEditor } from "../../state/editor";
 import { Counts, STATUS_LETTER } from "../history/fileStatus";
 import { Composer } from "./Composer";
 import { stageAll, unstageAll } from "./ops";
@@ -86,15 +87,19 @@ export function ChangesPanel({ repo, info, bay, onOpen }: { repo: string; info: 
   const lastIndex = useRef(0);
   if (index >= 0) lastIndex.current = index;
 
+  const files = useEditor((e) => e.files);
+  const unsaved = useMemo(() => unsavedPaths(files, repo), [files, repo]);
+  const editing = !!s.path && !!files[draftKey(repo, s.path)];
+
   // When the selected file leaves its list (staged, committed, discarded), stay at the same spot.
   useEffect(() => {
     if (!status.data) return;
-    if (index < 0) {
+    if (index < 0 && !editing) {
       const next = all[Math.min(lastIndex.current, all.length - 1)];
       s.selectFile(next?.f.path ?? null, next?.source ?? "unstaged");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status.data, index]);
+  }, [status.data, index, editing]);
 
   const filesNav = useNavList(
     "changes.files",
@@ -126,6 +131,26 @@ export function ChangesPanel({ repo, info, bay, onOpen }: { repo: string; info: 
       <div className="lists">
         {status.isError && <ErrorStrip error={status.error} title="Could not read the working tree" onRetry={() => void status.refetch()} />}
         {status.isLoading && <Skeleton rows={4} height={26} />}
+        {unsaved.length > 0 && (
+          <>
+            <PaneHeader title={`Unsaved edits · ${unsaved.length}`} />
+            {unsaved.map((p) => (
+              <Strip
+                key={p}
+                className="grid-file unsaved"
+                selected={p === s.path && editing && index < 0}
+                onClick={() => {
+                  s.selectFile(p, "unstaged");
+                  onOpen?.();
+                }}
+              >
+                <i className="unsaved-dot" aria-hidden />
+                <span className="mono ell" title={p}>{p}</span>
+                <span className="m">not saved</span>
+              </Strip>
+            ))}
+          </>
+        )}
         {conflicted.length > 0 && (
           <>
             <PaneHeader title={`Conflicted · ${conflicted.length}`} tools={<Chip onClick={() => setBay("conflict")}>Resolve…</Chip>} />
@@ -141,7 +166,7 @@ export function ChangesPanel({ repo, info, bay, onOpen }: { repo: string; info: 
         {status.data && (
           <>
             <PaneHeader
-              className={conflicted.length ? "gap" : ""}
+              className={conflicted.length || unsaved.length ? "gap" : ""}
               title={`Unstaged · ${unstaged.length}`}
               tools={
                 <>

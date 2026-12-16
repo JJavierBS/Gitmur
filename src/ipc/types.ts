@@ -199,6 +199,16 @@ export interface ConflictHunk {
   theirs: string[];
 }
 
+/** A working-tree text file opened for editing. */
+export interface EditableFile {
+  path: string;
+  /** Content with plain "\n" line endings, whatever the file uses. */
+  text: string;
+  /** Identifies the content on disk; saving requires the one that was opened. */
+  version: string;
+  crlf: boolean;
+}
+
 export interface ConflictFile {
   path: string;
   oursLabel: string;

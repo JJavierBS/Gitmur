@@ -3,6 +3,7 @@ import { registerPaletteSource } from "../../actions/sources";
 import { api } from "../../ipc/api";
 import { age } from "../../lib/time";
 import { useApp } from "../../state/app";
+import { useEditor } from "../../state/editor";
 import { registerBay } from "../registry";
 import { branchHere, copySha, selectedOids, tagHere } from "./commitActions";
 import { focusHistorySearch, HistoryBay } from "./HistoryBay";
@@ -15,6 +16,15 @@ registerBay({ id: "history", title: "History", component: HistoryBay });
 
 registerAction([
   { id: "history.closeDiff", title: "Back to the graph", group: "History", bay: "history", shortcut: "escape", hidden: true, enabled: () => useHistory.getState().diffOpen, run: () => useHistory.getState().closeDiff() },
+  {
+    id: "history.edit",
+    title: "Edit shown file",
+    group: "History",
+    bay: "history",
+    shortcut: "e",
+    enabled: () => !useHistory.getState().wip && useHistory.getState().diffOpen && !!useHistory.getState().file,
+    run: (ctx) => useEditor.getState().open(ctx.repo!, useHistory.getState().file!),
+  },
   { id: "history.wip", title: "Show uncommitted changes", group: "History", shortcut: "w", bay: "history", run: () => useHistory.getState().selectWip() },
   { id: "history.search", title: "Search history", group: "History", bay: "history", shortcut: "/", run: () => focusHistorySearch?.() },
   {

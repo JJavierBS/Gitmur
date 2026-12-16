@@ -3,9 +3,11 @@ import { setActiveNav } from "../../actions/nav";
 import { Button } from "../../components/Button";
 import { Chip, ChipGroup } from "../../components/Chip";
 import { DiffViewer, type LineSelectionApi } from "../../components/DiffViewer";
+import { FileEditor } from "../../components/FileEditor";
 import { PaneHeader } from "../../components/Pane";
 import { useWorkingDiff } from "../../hooks/data";
 import { useNavList } from "../../hooks/useListSelection";
+import { draftKey, useEditor } from "../../state/editor";
 import { discardHunk, stageHunk } from "./ops";
 import { useChanges } from "./store";
 
@@ -45,6 +47,9 @@ export function WorkingDiff({ repo, bay, tools }: { repo: string; bay: string; t
         }
       : undefined;
 
+  const editing = useEditor((e) => !!s.path && !!e.files[draftKey(repo, s.path)]);
+  if (editing && s.path) return <FileEditor key={s.path} repo={repo} path={s.path} line={hunks[s.activeHunk]?.lines.find((l) => l.kind !== "context" && l.newNo)?.newNo ?? hunks[s.activeHunk]?.newStart} />;
+
   const picked = s.pick?.lines.length ?? 0;
 
   return (
@@ -58,6 +63,9 @@ export function WorkingDiff({ repo, bay, tools }: { repo: string; bay: string; t
         tools={
           <>
             {tools}
+            <Button size="sm" icon="edit" combo="e" disabled={diff.data?.status === "deleted" || diff.data?.binary} onClick={() => s.path && useEditor.getState().open(repo, s.path)}>
+              Edit
+            </Button>
             <ChipGroup
               label="Selection"
               value={s.granularity}

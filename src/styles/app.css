@@ -245,6 +245,23 @@ svg.icon { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: 
 .wip-dock .composer-actions .btn { flex: 1 0 auto; }
 .wip-dock .composer-actions .sp { display: none; }
 
+/* file editor */
+.file-editor { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; background: var(--well); border-radius: var(--r-m); margin-bottom: 12px; font: 14px/22px var(--mono); }
+.file-editor:focus-within { outline: 2px solid var(--live); outline-offset: -2px; }
+.fe-numbers { position: sticky; left: 0; z-index: 1; font: inherit; padding: 10px 12px 10px 14px; text-align: right; color: var(--faint); background: var(--well); user-select: none; }
+.fe-code { position: relative; margin: 10px 0; }
+.fe-changed { position: absolute; left: 0; right: 0; background: color-mix(in srgb, var(--live) 13%, transparent); pointer-events: none; }
+.fe-code textarea { position: relative; display: block; width: 100%; min-height: calc(100vh - 220px); padding: 0 14px; border: 0; outline: none; resize: none; overflow: hidden; background: transparent; font: inherit; white-space: pre; tab-size: 4; }
+.editor-state { color: var(--faint); }
+.editor-ask { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; padding: 11px 12px 11px 18px; border-radius: var(--r-l); background: var(--lit); color: var(--lit-ink); font-size: 14px; animation: unfold 200ms var(--ease); }
+.editor-ask p { flex: 1 1 260px; overflow-wrap: anywhere; }
+.editor-ask .btn-bay { background: #e9e1ef; color: var(--lit-ink); }
+.editor-ask .btn-bay:hover:not(:disabled) { background: #dacfe3; }
+.editor-ask .btn-danger { background: #ffdcd8; color: #a31f17; }
+.editor-ask .btn-danger:hover:not(:disabled) { background: #ffc6c0; }
+.editor-ask :focus-visible { outline-color: var(--lit-ink); }
+.unsaved-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--warn); }
+
 /* dock */
 .dock { padding: 14px 14px 0 4px; display: flex; flex-direction: column; min-height: 0; overflow: hidden auto; }
 .card { position: relative; flex: none; background: var(--surface); color: var(--ink); padding: 15px 17px; margin-bottom: 6px; border-radius: var(--r-l); }

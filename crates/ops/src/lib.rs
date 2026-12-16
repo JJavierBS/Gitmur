@@ -14,6 +14,7 @@ mod repo;
 mod sim;
 
 pub mod conflict;
+pub mod edit;
 pub mod journal;
 pub mod rebase;
 pub mod staging;

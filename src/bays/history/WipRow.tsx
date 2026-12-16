@@ -40,7 +40,7 @@ export function headLink(getRow: (i: number) => GraphRow | undefined, headOid: s
 }
 
 /** Uncommitted work as the newest point of the branch you are on: a hollow node on a dashed line. */
-export function WipRow({ summary, lane, selected, onPick }: { summary: WipSummary; lane: number; selected: boolean; onPick: () => void }) {
+export function WipRow({ summary, unsaved, lane, selected, onPick }: { summary: WipSummary; unsaved: number; lane: number; selected: boolean; onPick: () => void }) {
   const x = laneX(lane, G);
   const mid = G.rowHeight / 2;
   const parts = [
@@ -61,11 +61,12 @@ export function WipRow({ summary, lane, selected, onPick }: { summary: WipSummar
       <span className="wip-text">
         <Icon name="edit" size={15} />
         <b>
-          {summary.files} uncommitted {summary.files === 1 ? "file" : "files"}
+          {summary.files > 0 ? `${summary.files} uncommitted ${summary.files === 1 ? "file" : "files"}` : "Unsaved edits"}
         </b>
         <span className="ell">
           {parts.join(", ")}
           {summary.staged > 0 && ` · ${summary.staged} staged`}
+          {unsaved > 0 && `${parts.length ? " · " : ""}${unsaved} not saved`}
         </span>
       </span>
     </button>

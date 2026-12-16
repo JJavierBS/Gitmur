@@ -176,6 +176,17 @@ async fn write<T: Send + 'static>(
 }
 
 #[tauri::command]
+pub async fn open_file(state: St<'_>, repo: String, path: String) -> Result<EditableFile> {
+    let s = state.inner().clone();
+    blocking(move || visor_ops::edit::open(&s.repo(&repo)?.git(), &path)).await
+}
+
+#[tauri::command]
+pub async fn save_file(state: St<'_>, repo: String, path: String, text: String, version: String) -> Result<EditableFile> {
+    write(&state, repo, move |g| visor_ops::edit::save(g, &path, &text, &version)).await
+}
+
+#[tauri::command]
 pub async fn stage(state: St<'_>, repo: String, paths: Vec<String>) -> Result<()> {
     write(&state, repo, move |g| visor_ops::staging::stage(g, &paths).map(drop)).await
 }

@@ -1,7 +1,10 @@
 import { ChipGroup } from "../../components/Chip";
+import { Button } from "../../components/Button";
 import { DiffViewer } from "../../components/DiffViewer";
+import { FileEditor } from "../../components/FileEditor";
 import { PaneHeader } from "../../components/Pane";
 import { useCommitFileDiff } from "../../hooks/data";
+import { draftKey, useEditor } from "../../state/editor";
 import { useHistory } from "./store";
 
 /** Diff of one file of the selected commit, shown over the graph. */
@@ -9,6 +12,8 @@ export function CommitDiff({ repo, oid, path, back }: { repo: string; oid: strin
   const mode = useHistory((s) => s.diffMode);
   const setMode = useHistory((s) => s.setDiffMode);
   const diff = useCommitFileDiff(repo, oid, path);
+  const editing = useEditor((s) => !!s.files[draftKey(repo, path)]);
+  if (editing) return <FileEditor key={path} repo={repo} path={path} line={diff.data?.hunks[0]?.newStart} />;
   return (
     <>
       <PaneHeader
@@ -20,6 +25,9 @@ export function CommitDiff({ repo, oid, path, back }: { repo: string; oid: strin
         tools={
           <>
             {back}
+            <Button size="sm" icon="edit" combo="e" disabled={diff.data?.status === "deleted" || diff.data?.binary} title="Edit the version in your working tree" onClick={() => useEditor.getState().open(repo, path)}>
+              Edit
+            </Button>
             <ChipGroup
               label="Diff layout"
               value={mode}

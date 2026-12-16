@@ -289,6 +289,18 @@ pub struct ConflictHunk {
     pub theirs: Vec<String>,
 }
 
+/// A working-tree text file opened for editing.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct EditableFile {
+    pub path: String,
+    /// Content with plain `\n` line endings, whatever the file uses.
+    pub text: String,
+    /// Identifies the content on disk; saving requires the one that was opened.
+    pub version: String,
+    pub crlf: bool,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct ConflictFile {
