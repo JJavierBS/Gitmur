@@ -8,9 +8,9 @@
 
 macOS and Linux · GitHub and Bitbucket · no account
 
-[Watch the film](docs/media/gitmur.mp4) · [Install](#install) · [Shortcuts](#keyboard) · [Develop](#develop)
+[Watch the film](https://cdn.jsdelivr.net/gh/JJavierBS/Gitmur@main/docs/media/gitmur.mp4) · [Install](#install) · [Shortcuts](#keyboard) · [Develop](#develop)
 
-<a href="docs/media/gitmur.mp4"><img src="docs/media/gitmur.webp" width="100%" alt="Branch lines turn into the commit graph; checking out another branch recolors the window"></a>
+<a href="https://cdn.jsdelivr.net/gh/JJavierBS/Gitmur@main/docs/media/gitmur.mp4"><img src="docs/media/gitmur.webp" width="100%" alt="Branch lines turn into the commit graph; checking out another branch recolors the window"></a>
 
 </div>
 
