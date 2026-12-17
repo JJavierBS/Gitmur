@@ -36,6 +36,14 @@
   --del: #4a232d;
   --del-em: #84374a;
 
+  --syn-keyword: #d0a2ff;
+  --syn-string: #ffd479;
+  --syn-value: #ffab7a;
+  --syn-type: #6fd8f5;
+  --syn-call: #8fbaff;
+  --syn-name: #f3c6e4;
+  --syn-comment: #a093af;
+
   --lit: #fcf9ff;
   --lit-ink: #1d1824;
   --lit-mute: #62566e;

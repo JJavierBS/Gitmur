@@ -234,8 +234,6 @@ export function RebaseBay({ repo, info }: BayProps) {
                       </button>
                     ))}
                   </span>
-                  <span className="todo-word mono">{t.action}</span>
-                  <span className="mono sha">{short(t.oid)}</span>
                   <span className="ell todo-msg">
                     {t.action === "reword" && t.message ? (
                       <>
@@ -279,7 +277,7 @@ export function RebaseBay({ repo, info }: BayProps) {
         </Card>
         {current?.action === "reword" && (
           <>
-            <PaneHeader className="gap" title={`Message for ${short(current.oid)}`} />
+            <PaneHeader className="gap" title={"New message"} />
             <Card className="reword-card">
               <textarea
                 ref={msgRef}
@@ -303,7 +301,6 @@ export function RebaseBay({ repo, info }: BayProps) {
           <>
             <PaneHeader className="gap" title={<span className="sr-only">Selected</span>} />
             <Card className="reword-card">
-              <p className="mono m">{short(current.oid)}</p>
               <p className="sel-summary">{current.summary}</p>
               <p className="plan-note">{ACTIONS.find((a) => a.action === current.action)?.hint}.</p>
             </Card>

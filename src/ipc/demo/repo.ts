@@ -432,21 +432,22 @@ export class DemoRepo {
     return { path, oldPath: null, status, binary: false, tooLarge: false, hunks: diffLines(a ?? [], b ?? []) };
   }
 
-  openFile(path: string): T.EditableFile {
+  openFile(path: string, source: T.DiffSource): T.EditableFile {
     const f = this.work.get(path);
     if (f && !f.work) fail("notFound", `${path} is not in the working tree`);
     const text = (f?.work ?? GRAPH_ROWS_BASE).join("\n") + "\n";
-    return { path, text, version: String(text.length) + [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7), crlf: false };
+    const base = f ? (source === "staged" ? f.head : (f.index ?? f.head)) : GRAPH_ROWS_BASE;
+    return { path, text, base: base && base.join("\n") + "\n", version: String(text.length) + [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7), crlf: false };
   }
 
-  saveFile(path: string, text: string, version: string): T.EditableFile {
-    if (this.openFile(path).version !== version) fail("blocked", `${path} changed on disk since you opened it`);
+  saveFile(path: string, text: string, version: string, source: T.DiffSource): T.EditableFile {
+    if (this.openFile(path, source).version !== version) fail("blocked", `${path} changed on disk since you opened it`);
     const f = this.work.get(path) ?? { head: [...GRAPH_ROWS_BASE], index: [...GRAPH_ROWS_BASE], work: null };
     f.work = text.replace(/\n$/, "").split("\n");
     this.work.set(path, f);
     this.tidy(path);
     this.changed(false);
-    return this.openFile(path);
+    return this.openFile(path, source);
   }
 
   private tidy(path: string) {

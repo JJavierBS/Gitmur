@@ -4,7 +4,6 @@
 .issues-pane { padding-bottom: 0; }
 .grid-issue { display: grid; grid-template-columns: 50px minmax(0, 1fr) 150px 76px 110px 44px; column-gap: 8px; height: 38px; padding-right: 14px; }
 .issue-row { font-size: 15.5px; }
-.hdr.grid-issue { height: auto; padding: 0 28px 6px 32px; }
 .issue-row .num { font: 700 15px var(--font); color: var(--ink-mute); }
 .issue-row .m { font-size: 13.5px; }
 .issue-list { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 14px 12px 0; outline-offset: -2px; }

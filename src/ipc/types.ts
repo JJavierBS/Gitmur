@@ -204,6 +204,8 @@ export interface EditableFile {
   path: string;
   /** Content with plain "\n" line endings, whatever the file uses. */
   text: string;
+  /** The text it is compared with while editing; null when git does not have the file. */
+  base: string | null;
   /** Identifies the content on disk; saving requires the one that was opened. */
   version: string;
   crlf: boolean;
@@ -459,6 +461,8 @@ export interface Settings {
   journalRetentionDays: number;
   fetchIntervalMinutes: number;
   diffContextLines: number;
+  /** Command that opens a coding agent; "{prompt}" stands for the question. */
+  agentCommand: string;
 }
 
 export interface RepoChanged {

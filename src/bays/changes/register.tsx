@@ -1,6 +1,7 @@
 import { registerAction } from "../../actions/registry";
 import { useApp } from "../../state/app";
 import { useHistory } from "../history/store";
+import { askAboutWorkingFile } from "./ask";
 import { useEditor } from "../../state/editor";
 import { registerBay } from "../registry";
 import { ChangesBay } from "./ChangesBay";
@@ -28,6 +29,15 @@ registerAction([
     shortcut: "e",
     enabled: (ctx) => !!c().path && (ctx.bay === "changes" || useHistory.getState().diffOpen),
     run: (ctx) => useEditor.getState().open(ctx.repo!, c().path!),
+  },
+  {
+    id: "changes.ask",
+    title: "Ask your agent about the selected file",
+    group: "Changes",
+    bay: "changes",
+    shortcut: "q",
+    enabled: () => !!c().path,
+    run: () => askAboutWorkingFile(),
   },
   { id: "changes.commit", title: "Commit staged changes", group: "Changes", bay: "changes", shortcut: "mod+enter", allowInInput: true, run: () => commit() },
   { id: "changes.amend", title: "Toggle amend last commit", group: "Changes", bay: "changes", run: () => toggleAmend() },

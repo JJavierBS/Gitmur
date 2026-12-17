@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AgentPicker } from "./AgentPicker";
 import { Button } from "../../components/Button";
 import { Card } from "../../components/Dock";
 import { ErrorStrip } from "../../components/ErrorStrip";
@@ -164,6 +165,7 @@ export function SettingsBay(_props: BayProps) {
   const dirty = !!form && !!settings.data && JSON.stringify(form) !== JSON.stringify(settings.data);
   const invalid =
     !form ||
+    !form.agentCommand.trim() ||
     !(form.journalRetentionDays >= 1 && form.journalRetentionDays <= 365) ||
     !(form.fetchIntervalMinutes >= 0 && form.fetchIntervalMinutes <= 1440) ||
     !(form.diffContextLines >= 0 && form.diffContextLines <= 50) ||
@@ -261,6 +263,9 @@ export function SettingsBay(_props: BayProps) {
                     <NumberField label="Fetch in the background every" help="0 turns background fetch off; pull requests and issues refresh on the same interval." value={form.fetchIntervalMinutes} min={0} max={1440} unit="minutes" onChange={(v) => set({ fetchIntervalMinutes: v })} />
                     <NumberField label="Diff context" help="Unchanged lines shown around each change." value={form.diffContextLines} min={0} max={50} unit="lines" onChange={(v) => set({ diffContextLines: v })} />
                   </Card>
+                  <Card className="set-card">
+                    <AgentPicker value={form.agentCommand} onChange={(agentCommand) => set({ agentCommand })} />
+                  </Card>
                   <div className="set-actions">
                     <Button type="submit" variant="solid" loading={saving} disabled={!dirty || invalid}>
                       Save settings
@@ -269,7 +274,7 @@ export function SettingsBay(_props: BayProps) {
                       Revert
                     </Button>
                     <span className="set-status" aria-live="polite">
-                      {invalid ? "Check the highlighted numbers." : dirty ? "Unsaved changes." : "Saved."}
+                      {invalid ? "Check the numbers and the agent command." : dirty ? "Unsaved changes." : "Saved."}
                     </span>
                   </div>
                 </form>

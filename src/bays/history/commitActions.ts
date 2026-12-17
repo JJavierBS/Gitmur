@@ -12,12 +12,12 @@ export const selectedOids = (): Oid[] => {
 };
 
 export async function branchHere(oid: Oid) {
-  const name = await promptText({ title: `New branch at ${oid.slice(0, 7)}`, placeholder: "feature/short-description" });
+  const name = await promptText({ title: "New branch at this commit", placeholder: "feature/short-description" });
   if (name) await requestClearance({ kind: "createBranch", name, from: oid, checkout: true });
 }
 
 export async function tagHere(oid: Oid) {
-  const name = await promptText({ title: `Tag ${oid.slice(0, 7)} as`, placeholder: "v1.2.0" });
+  const name = await promptText({ title: "Tag this commit as", placeholder: "v1.2.0" });
   if (name) await requestClearance({ kind: "createTag", name, target: oid, message: null });
 }
 

@@ -9,6 +9,9 @@ use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 use gitmur_git::{commit as git_commit, diff as git_diff, stash as git_stash, status as git_status};
 use gitmur_model::model::*;
+use tauri::ipc::{Channel, InvokeResponseBody};
+
+use crate::terminal::Output;
 use gitmur_model::{Error, Result};
 
 use crate::forge_ctx;
@@ -178,15 +181,50 @@ async fn write<T: Send + 'static>(
     .await
 }
 
+/// Opens the agent from Settings in a terminal of the window. `on_output` receives raw bytes, then
+/// one JSON object with the exit code.
 #[tauri::command]
-pub async fn open_file(state: St<'_>, repo: String, path: String) -> Result<EditableFile> {
+pub async fn ask_agent(state: St<'_>, repo: String, prompt: String, cols: u16, rows: u16, on_output: Channel<InvokeResponseBody>) -> Result<u32> {
     let s = state.inner().clone();
-    blocking(move || gitmur_ops::edit::open(&s.repo(&repo)?.git(), &path)).await
+    blocking(move || {
+        let repo = s.repo(&repo)?;
+        let line = crate::agent::command_line(repo.workdir(), &s.store.settings()?.agent_command, &prompt)?;
+        s.terminals.open(repo.workdir(), &line, cols, rows, move |o| {
+            let _ = on_output.send(match o {
+                Output::Bytes(b) => InvokeResponseBody::Raw(b),
+                Output::Ended(code) => InvokeResponseBody::Json(format!("{{\"ended\":{code}}}")),
+            });
+        })
+    })
+    .await
 }
 
 #[tauri::command]
-pub async fn save_file(state: St<'_>, repo: String, path: String, text: String, version: String) -> Result<EditableFile> {
-    write(&state, repo, move |g| gitmur_ops::edit::save(g, &path, &text, &version)).await
+pub async fn terminal_write(state: St<'_>, id: u32, data: String) -> Result<()> {
+    let s = state.inner().clone();
+    blocking(move || s.terminals.write(id, &data)).await
+}
+
+#[tauri::command]
+pub async fn terminal_resize(state: St<'_>, id: u32, cols: u16, rows: u16) -> Result<()> {
+    state.terminals.resize(id, cols, rows)
+}
+
+#[tauri::command]
+pub async fn terminal_close(state: St<'_>, id: u32) -> Result<()> {
+    state.terminals.close(id);
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn open_file(state: St<'_>, repo: String, path: String, source: DiffSource) -> Result<EditableFile> {
+    let s = state.inner().clone();
+    blocking(move || gitmur_ops::edit::open(&s.repo(&repo)?.git(), &path, source)).await
+}
+
+#[tauri::command]
+pub async fn save_file(state: St<'_>, repo: String, path: String, text: String, version: String, source: DiffSource) -> Result<EditableFile> {
+    write(&state, repo, move |g| gitmur_ops::edit::save(g, &path, &text, &version, source)).await
 }
 
 #[tauri::command]

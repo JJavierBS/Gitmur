@@ -11,6 +11,7 @@ import { Toasts } from "./components/Toast";
 import { useRepoInfo, useSettings } from "./hooks/data";
 import { api, isTauri, onEvent } from "./ipc/api";
 import type { RepoChanged } from "./ipc/types";
+import { AgentPanel } from "./shell/AgentPanel";
 import { ClearanceBar } from "./shell/ClearanceBar";
 import { Palette } from "./shell/Palette";
 import { PlaceholderBay } from "./shell/PlaceholderBay";
@@ -75,10 +76,13 @@ function Workspace({ repo }: { repo: string }) {
     <>
       <TopBar repo={repo} info={info.data} />
       <div className="mid">
-        <Rail repo={repo} info={info.data} />
-        <main className="bay-host" id="bay" aria-label="Bay">
-          {Bay ? <Bay key={`${repo}:${bay}`} repo={repo} info={info.data} /> : <PlaceholderBay id={bay} />}
-        </main>
+        <Rail repo={repo} />
+        <div className="stage">
+          <main className="bay-host" id="bay" aria-label="Bay">
+            {Bay ? <Bay key={`${repo}:${bay}`} repo={repo} info={info.data} /> : <PlaceholderBay id={bay} />}
+          </main>
+          <AgentPanel repo={repo} />
+        </div>
       </div>
     </>
   );

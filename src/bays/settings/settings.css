@@ -36,3 +36,7 @@
 @media (max-width: 1200px) {
   .settings-cols { grid-template-columns: minmax(0, 1fr); }
 }
+
+.agent-picker { display: grid; gap: 12px; border: 0; min-width: 0; }
+.agent-picker legend { margin-bottom: 2px; }
+.agent-option { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; font-size: 15px; cursor: pointer; }

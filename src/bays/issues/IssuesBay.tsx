@@ -153,14 +153,6 @@ export function IssuesBay({ repo, info }: BayProps) {
           </Strip>
         )}
         {list.data?.error && !list.data.stale && <ErrorStrip error={{ kind: "forge", message: list.data.error }} title="A forge could not refresh" onRetry={() => void list.refetch()} />}
-        <div className="hdr grid-issue" aria-hidden>
-          <span>#</span>
-          <span>Title</span>
-          <span>Labels</span>
-          <span>Assignee</span>
-          <span>Branch</span>
-          <span className="r">Age</span>
-        </div>
         <div ref={listRef} className="issue-list" role="listbox" aria-label="Issues" tabIndex={0} aria-activedescendant={current ? `issue-${issueKey(current)}` : undefined} {...nav}>
           {!list.data ? (
             <Skeleton rows={9} height={30} label="Loading issues" />
@@ -254,9 +246,9 @@ function IssueRow({ issue, selected, accounts, onPick }: { issue: Issue; selecte
           <LabelChip key={l.name} label={l} />
         ))}
       </span>
-      <span className="ell">{issue.assignees.length ? issue.assignees.map((a) => who(a, issue.forge, accounts)).join(", ") : "—"}</span>
-      <span className="mono ell m">{issue.linkedBranch ?? "—"}</span>
-      <span className="mono r">{age(issue.createdAt)}</span>
+      <span className="ell">{issue.assignees.length ? issue.assignees.map((a) => who(a, issue.forge, accounts)).join(", ") : ""}</span>
+      <span className="mono ell m">{issue.linkedBranch ?? ""}</span>
+      <span className="r">{age(issue.createdAt)}</span>
     </Strip>
   );
 }
@@ -334,7 +326,7 @@ function IssueDock({ repo, info, issue, accounts }: { repo: string; info: RepoIn
           <span className="mono">#{issue.number}</span> {issue.title}
         </h3>
         <div className="meta">
-          <span className="mono">
+          <span>
             opened by {who(issue.author, issue.forge, accounts)} · {ago(issue.createdAt)}
             {issue.milestone ? ` · milestone ${issue.milestone}` : ""}
             {issue.state === "closed" ? " · closed" : ""}

@@ -31,7 +31,7 @@ let recents: T.RecentRepo[] = [
   { path: `${DEMO_HOME}/gitmur-docs`, name: "gitmur-docs", openedAt: now() - 2 * 86400 },
   { path: `${DEMO_HOME}/keyring-rs`, name: "keyring-rs", openedAt: now() - 9 * 86400 },
 ];
-const DEFAULT_SETTINGS: T.Settings = { skipReadback: false, journalRetentionDays: 30, fetchIntervalMinutes: 10, diffContextLines: 3 };
+const DEFAULT_SETTINGS: T.Settings = { skipReadback: false, journalRetentionDays: 30, fetchIntervalMinutes: 10, diffContextLines: 3, agentCommand: "claude --continue --fork-session {prompt}" };
 
 function loadSettings(): T.Settings {
   try {
@@ -82,6 +82,17 @@ const FORGE_COMMANDS = new Set([
   "accounts", "set_token", "remove_account", "import_gh_cli", "list_prs", "pr_detail", "pr_diff", "mark_pr_seen",
   "submit_review", "pr_comment", "list_issues", "issue_detail", "issue_comment", "set_issue_state",
 ]);
+
+const terminals = new Map<number, (typed: string) => void>();
+
+/** A stand-in that echoes what you type: the browser cannot run an agent. */
+export function mockAgentTerminal(prompt: string, onOutput: (o: Uint8Array | { ended: number }) => void): number {
+  const id = terminals.size + 1;
+  const print = (text: string) => onOutput(new TextEncoder().encode(text));
+  terminals.set(id, (typed) => print(typed.replace(/\r/g, "\r\n\x1b[35m>\x1b[0m ")));
+  setTimeout(() => print(`\x1b[2mDemo data: the desktop app runs your real agent here.\x1b[0m\r\n\r\n\x1b[35m>\x1b[0m ${prompt.split("\n")[0]}\r\n\r\n\x1b[32m●\x1b[0m The fixed overscan of \x1b[33m200\x1b[0m rows drew far more than a short window\r\n  needs, so it now follows the height of the list.\r\n\r\n\x1b[35m>\x1b[0m `), 250);
+  return id;
+}
 
 const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -134,10 +145,16 @@ async function dispatch(cmd: string, a: Record<string, unknown>): Promise<unknow
       return repoOf(a).workingStatus();
     case "working_diff":
       return repoOf(a).workingDiff(String(a.path), a.source as T.DiffSource);
+    case "terminal_write":
+      return terminals.get(Number(a.id))?.(String(a.data));
+    case "terminal_resize":
+      return undefined;
+    case "terminal_close":
+      return void terminals.delete(Number(a.id));
     case "open_file":
-      return repoOf(a).openFile(String(a.path));
+      return repoOf(a).openFile(String(a.path), a.source as T.DiffSource);
     case "save_file":
-      return repoOf(a).saveFile(String(a.path), String(a.text), String(a.version));
+      return repoOf(a).saveFile(String(a.path), String(a.text), String(a.version), a.source as T.DiffSource);
     case "stage":
       return repoOf(a).stage(a.paths as string[]);
     case "unstage":

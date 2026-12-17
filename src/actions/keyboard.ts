@@ -21,6 +21,8 @@ export function handleKeyDown(e: KeyboardEvent): void {
   if (useMenu.getState().menu || app.shortcuts) return;
 
   const target = e.target as HTMLElement | null;
+  // The terminal owns the keyboard: Esc, Enter and the rest are for the agent.
+  if (target?.closest?.(".agent-term") && combo !== "mod+shift+j") return;
   const editable = isEditableTarget(target);
   const onControl = !!target && (ACTIVATES.has(target.tagName) || target.getAttribute("role") === "menuitem");
   const cl = useClearanceStore.getState();

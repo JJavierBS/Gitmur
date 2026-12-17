@@ -1,10 +1,12 @@
 //! Tauri shell for Gitmur: IPC commands, filesystem watcher, native menus.
 
+mod agent;
 mod commands;
 mod forge_ctx;
 mod menu;
 mod merge;
 mod state;
+mod terminal;
 mod watcher;
 
 use tauri::{Emitter, Manager};
@@ -83,6 +85,10 @@ pub fn run() {
             commands::commit_file_diff,
             commands::working_status,
             commands::working_diff,
+            commands::ask_agent,
+            commands::terminal_write,
+            commands::terminal_resize,
+            commands::terminal_close,
             commands::open_file,
             commands::save_file,
             commands::stage,

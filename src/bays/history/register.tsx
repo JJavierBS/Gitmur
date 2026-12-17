@@ -3,6 +3,7 @@ import { registerPaletteSource } from "../../actions/sources";
 import { api } from "../../ipc/api";
 import { age } from "../../lib/time";
 import { useApp } from "../../state/app";
+import { askAgent } from "../../actions/askAgent";
 import { useEditor } from "../../state/editor";
 import { registerBay } from "../registry";
 import { branchHere, copySha, selectedOids, tagHere } from "./commitActions";
@@ -24,6 +25,15 @@ registerAction([
     shortcut: "e",
     enabled: () => !useHistory.getState().wip && useHistory.getState().diffOpen && !!useHistory.getState().file,
     run: (ctx) => useEditor.getState().open(ctx.repo!, useHistory.getState().file!),
+  },
+  {
+    id: "history.ask",
+    title: "Ask your agent about the shown file",
+    group: "History",
+    bay: "history",
+    shortcut: "q",
+    enabled: () => !useHistory.getState().wip && !!useHistory.getState().file && has(),
+    run: () => askAgent({ path: useHistory.getState().file!, oid: sel()! }),
   },
   { id: "history.wip", title: "Show uncommitted changes", group: "History", shortcut: "w", bay: "history", run: () => useHistory.getState().selectWip() },
   { id: "history.search", title: "Search history", group: "History", bay: "history", shortcut: "/", run: () => focusHistorySearch?.() },
@@ -64,7 +74,7 @@ registerPaletteSource({
     const details = await Promise.all(hits.map((h) => api.graphChunk(ctx.repo!, scope, h.row, 1).then((c) => c.rows[0])));
     return details.flatMap((r) =>
       r
-        ? [{ id: r.oid, label: r.summary, detail: `${r.shortOid} · ${age(r.time)}`, run: () => (useApp.getState().setBay("history"), useHistory.getState().jumpTo(r.oid)) }]
+        ? [{ id: r.oid, label: r.summary, detail: age(r.time), run: () => (useApp.getState().setBay("history"), useHistory.getState().jumpTo(r.oid)) }]
         : [],
     );
   },

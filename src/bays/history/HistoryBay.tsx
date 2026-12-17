@@ -103,7 +103,8 @@ const HistoryRow = function HistoryRow({ row, index, selected, cocked, fresh, ma
         onContextMenu={(e) => onMenu(e, index)}
       >
         <span role="gridcell" />
-        <span role="gridcell" className="msg ell" title={row.summary}>
+        <span role="gridcell" className="msg ell" title={`${row.summary}\n${row.shortOid}`}>
+          {marked && <i className="mark" title="Marked (Space)" />}
           {chip && <RefChip name={chip.name} kind={chip.kind} remote={chip.remote ?? undefined} title={row.refs.join(", ")} />}
           {more > 0 && (
             <span className="ref-more mono" title={row.refs.join(", ")}>
@@ -117,10 +118,6 @@ const HistoryRow = function HistoryRow({ row, index, selected, cocked, fresh, ma
         </span>
         <span role="gridcell" className="age">
           {age(row.time)}
-        </span>
-        <span role="gridcell" className="mono sha c-sha">
-          {marked && <span className="mark" title="Marked (Space)" />}
-          {row.shortOid}
         </span>
       </Strip>
       <GraphCell row={row} width={graphW} />
@@ -347,7 +344,6 @@ export function HistoryBay({ repo, info }: BayProps) {
           tools={
             <>
               <ChipGroup label="Scope" value={scope} onChange={setScope} options={SCOPES} />
-              <span className="mono faint count">{snap.total === null ? "" : `${grouped(total)} commits`}</span>
             </>
           }
         />
@@ -388,13 +384,6 @@ export function HistoryBay({ repo, info }: BayProps) {
             </span>
           </form>
         )}
-        <div className="hdr grid-hist" aria-hidden>
-          <span />
-          <span>Message</span>
-          <span className="c-author">Author</span>
-          <span className="r">Age</span>
-          <span className="r c-sha">SHA</span>
-        </div>
         {hasWork && <WipRow summary={pending} unsaved={unsaved} lane={link?.lane ?? 0} selected={wip} onPick={selectWip} />}
         {cache.errorOf(cache.chunkIndexOf(first)) ? (
           <ErrorStrip error={cache.errorOf(cache.chunkIndexOf(first))} title="Could not load history" onRetry={() => cache.reset()} />

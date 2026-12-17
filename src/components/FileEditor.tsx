@@ -1,9 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { registerAction } from "../actions/registry";
 import { api } from "../ipc/api";
-import type { EditableFile } from "../ipc/types";
-import { changedSpan, indentEdit, indentUnit, newlineEdit, type TextEdit } from "../lib/textEditing";
+import type { DiffSource, EditableFile } from "../ipc/types";
 import { draftKey, useEditor } from "../state/editor";
 import { errorKind, errorMessage, queryClient, refreshRepo } from "../state/query";
 import { Button } from "./Button";
@@ -11,28 +10,16 @@ import { ErrorStrip } from "./ErrorStrip";
 import { PaneHeader } from "./Pane";
 import { Skeleton } from "./Skeleton";
 
-const LINE = 22;
-const TAB = 4;
-
-const width = (line: string) => line.length + (line.split("\t").length - 1) * (TAB - 1);
-
-/** Replaces text as if typed, so the field's own undo history keeps working. */
-function type(el: HTMLTextAreaElement, e: TextEdit) {
-  el.setSelectionRange(e.from, e.to);
-  if (!document.execCommand("insertText", false, e.insert)) {
-    el.setRangeText(e.insert, e.from, e.to, "end");
-    el.dispatchEvent(new Event("input", { bubbles: true }));
-  }
-  el.setSelectionRange(...e.select);
-}
+// The editor brings its own sizeable library, loaded the first time a file is edited.
+const CodeArea = lazy(() => import("./CodeArea"));
 
 /**
- * Plain-text editor for a file of the working tree. Saving never overwrites a change made
+ * Editor for a file of the working tree, with the changes against `source` marked as you type. Saving never overwrites a change made
  * elsewhere without asking, and each save can be undone from the journal.
  */
-export function FileEditor({ repo, path, line }: { repo: string; path: string; line?: number }) {
-  const key = ["repo", repo, "file", path];
-  const file = useQuery({ queryKey: key, queryFn: () => api.openFile(repo, path), retry: false });
+export function FileEditor({ repo, path, source, line }: { repo: string; path: string; source: DiffSource; line?: number }) {
+  const key = ["repo", repo, "file", path, source];
+  const file = useQuery({ queryKey: key, queryFn: () => api.openFile(repo, path, source), retry: false });
   const draft = useEditor((s) => s.files[draftKey(repo, path)]);
   const { edit, close } = useEditor.getState();
   const disk = file.data;
@@ -42,24 +29,7 @@ export function FileEditor({ repo, path, line }: { repo: string; path: string; l
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedOnce, setSavedOnce] = useState(false);
-  const area = useRef<HTMLTextAreaElement>(null);
-  const scroller = useRef<HTMLDivElement>(null);
-  const lines = useMemo(() => text.split("\n"), [text]);
-  const numbers = useMemo(() => Array.from({ length: lines.length }, (_, i) => i + 1).join("\n"), [lines.length]);
-  const longest = useMemo(() => lines.reduce((m, l) => Math.max(m, width(l)), 0), [lines]);
-  const [from, to] = useMemo(() => (dirty && disk ? changedSpan(disk.text.split("\n"), lines) : [0, 0]), [dirty, disk, lines]);
-
-  const ready = !!disk;
-  useEffect(() => {
-    if (!ready || !area.current || !scroller.current) return;
-    const at = Math.max(0, (line ?? 1) - 1);
-    const start = area.current.value.split("\n", at).reduce((n, l) => n + l.length + 1, 0);
-    area.current.focus({ preventScroll: true });
-    area.current.setSelectionRange(start, start);
-    scroller.current.scrollTop = Math.max(0, at * LINE - scroller.current.clientHeight / 3);
-    // Only when the file opens: later changes must not move the caret.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready]);
+  const area = useRef<{ focus(): void } | null>(null);
 
   const change = (value: string) => {
     if (!disk) return;
@@ -74,7 +44,7 @@ export function FileEditor({ repo, path, line }: { repo: string; path: string; l
     setBusy(true);
     setError(null);
     try {
-      const next = await api.saveFile(repo, path, value, version);
+      const next = await api.saveFile(repo, path, value, version, source);
       queryClient.setQueryData<EditableFile>(key, next);
       const now = useEditor.getState().files[draftKey(repo, path)]?.text;
       // Keep anything typed while the save was running.
@@ -93,7 +63,7 @@ export function FileEditor({ repo, path, line }: { repo: string; path: string; l
   };
   const overwrite = async () => {
     try {
-      const current = await api.openFile(repo, path);
+      const current = await api.openFile(repo, path, source);
       await save(current.version);
     } catch (e) {
       setError(errorMessage(e));
@@ -180,42 +150,11 @@ export function FileEditor({ repo, path, line }: { repo: string; path: string; l
       {file.isError && !disk ? (
         <ErrorStrip error={file.error} title="This file cannot be edited here" />
       ) : !disk ? (
-        <Skeleton rows={12} height={LINE} label="Opening file" />
+        <Skeleton rows={12} height={22} label="Opening file" />
       ) : (
-        <div className="file-editor" ref={scroller}>
-          <pre className="fe-numbers" aria-hidden>
-            {numbers}
-          </pre>
-          <div className="fe-code" style={{ minWidth: `calc(${longest + 1}ch + 28px)` }}>
-            {to > from && <div className="fe-changed" style={{ top: from * LINE, height: (to - from) * LINE }} aria-hidden />}
-            <textarea
-              ref={area}
-              value={text}
-              rows={lines.length}
-              wrap="off"
-              spellCheck={false}
-              autoCapitalize="off"
-              autoCorrect="off"
-              aria-label={`Contents of ${path}`}
-              onChange={(e) => change(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.nativeEvent.isComposing) return;
-                const el = e.currentTarget;
-                const plain = !e.ctrlKey && !e.metaKey && !e.altKey;
-                if (e.key === "Escape") {
-                  e.preventDefault();
-                  leave();
-                } else if (e.key === "Tab" && plain) {
-                  e.preventDefault();
-                  type(el, indentEdit(text, el.selectionStart, el.selectionEnd, indentUnit(text), e.shiftKey));
-                } else if (e.key === "Enter" && plain && !e.shiftKey) {
-                  e.preventDefault();
-                  type(el, newlineEdit(text, el.selectionStart, el.selectionEnd));
-                }
-              }}
-            />
-          </div>
-        </div>
+        <Suspense fallback={<Skeleton rows={12} height={22} label="Opening file" />}>
+          <CodeArea ref={area} path={path} value={text} base={disk.base} line={line} onChange={change} onLeave={leave} />
+        </Suspense>
       )}
     </>
   );

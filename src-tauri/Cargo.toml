@@ -29,6 +29,8 @@ tracing.workspace = true
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
 notify = "9"
 directories = "6"
+portable-pty = "0.9"
+libc = "0.2"
 
 [dev-dependencies]
 tempfile.workspace = true

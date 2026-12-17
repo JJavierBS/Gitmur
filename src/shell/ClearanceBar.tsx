@@ -1,6 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
-import { api } from "../ipc/api";
 import { useApp } from "../state/app";
 import { runAction } from "../actions/registry";
 import { Button } from "../components/Button";
@@ -24,11 +22,8 @@ function ReadBack({ c }: { c: Clearance }) {
   );
 }
 
-export function ClearanceBar({ hints }: { hints?: React.ReactNode }) {
+export function ClearanceBar() {
   const s = useClearanceStore();
-  const repo = useApp((x) => x.repo);
-  const journal = useQuery({ queryKey: ["repo", repo ?? "", "journal"], queryFn: () => api.journal(repo!), enabled: !!repo });
-  const lastEntry = journal.data?.find((e) => !e.undone);
   const runRef = useRef<HTMLButtonElement>(null);
   const bay = useApp((x) => x.bay);
   const sequence = useApp((x) => x.info?.state.kind);
@@ -43,29 +38,7 @@ export function ClearanceBar({ hints }: { hints?: React.ReactNode }) {
   );
 
   if (s.phase === "idle" || (s.phase === "preview" && !s.clearance && !s.error)) {
-    return (
-      <footer className="idle">
-        {live}
-        <span>Nothing waiting to run</span>
-        {(s.last || lastEntry) && (
-          <span className="ell">
-            Last: {s.last?.message ?? lastEntry!.title}
-            {(s.last ? s.last.journalId : lastEntry!.undoable) && (
-              <>
-                {" · "}
-                <Kbd combo="mod+z" /> undo
-              </>
-            )}
-          </span>
-        )}
-        <span className="sp" />
-        {repo && (hints ?? (
-          <span>
-            <Kbd>1–6</Kbd> views <Kbd>J</Kbd><Kbd>K</Kbd> move <Kbd>Enter</Kbd> open <Kbd combo="mod+k" /> commands
-          </span>
-        ))}
-      </footer>
-    );
+    return live;
   }
 
   const c = s.clearance;

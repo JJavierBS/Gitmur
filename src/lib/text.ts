@@ -46,3 +46,21 @@ export function pluralize(n: number, one: string, many = `${one}s`): string {
 export function shortRef(name: string): string {
   return /^[0-9a-f]{40}$/.test(name) ? name.slice(0, 7) : name;
 }
+
+/** A journal title as a sentence: "RESET main TO a41f2c9 (HARD)" reads "Reset main (hard)". */
+export function plainTitle(title: string): string {
+  const text = title
+    .replace(/\bSTASH@\{\d+\}/gi, "stash")
+    .split(" ")
+    .filter((w) => !/^[0-9a-f]{7,40}[:,]?$/.test(w))
+    .map((w) => (/^\(?[A-Z][A-Z-]+\)?:?$/.test(w) ? w.toLowerCase() : w))
+    .join(" ")
+    .replace(/ (?:to|onto|on|at|as)(?= \(|$)/, "");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** What a hunk header says beyond its line numbers: the function it is in, or the first line. */
+export function hunkTitle(header: string, newStart: number): string {
+  const context = header.replace(/^@@.*?@@\s*/, "").trim();
+  return context && context !== header ? context : `Line ${Math.max(1, newStart)}`;
+}

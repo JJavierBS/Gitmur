@@ -359,8 +359,8 @@ export function PrReview({ repo, pr: open }: BayProps & { pr: OpenPr }) {
               <h3>
                 #{pr.number} {pr.title}
               </h3>
-              <div className="meta mono">
-                {pr.sourceBranch} → {pr.targetBranch} · {who(pr.author, pr.forge, accounts.data)} · {d.commits} commit{d.commits === 1 ? "" : "s"} · updated {ago(pr.updatedAt)}
+              <div className="meta">
+                {pr.sourceBranch} → {pr.targetBranch} · {who(pr.author, pr.forge, accounts.data)} · {ago(pr.updatedAt)}
               </div>
               <div className="pr-head-tags">
                 <ForgeBadge forge={pr.forge} />

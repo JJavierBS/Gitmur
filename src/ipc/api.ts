@@ -55,9 +55,9 @@ export const api = {
   workingStatus: (repo: string) => call<T.WorkingStatus>("working_status", { repo }),
   workingDiff: (repo: string, path: string, source: T.DiffSource) =>
     call<T.FileDiff>("working_diff", { repo, path, source }),
-  openFile: (repo: string, path: string) => call<T.EditableFile>("open_file", { repo, path }),
-  saveFile: (repo: string, path: string, text: string, version: string) =>
-    call<T.EditableFile>("save_file", { repo, path, text, version }),
+  openFile: (repo: string, path: string, source: T.DiffSource) => call<T.EditableFile>("open_file", { repo, path, source }),
+  saveFile: (repo: string, path: string, text: string, version: string, source: T.DiffSource) =>
+    call<T.EditableFile>("save_file", { repo, path, text, version, source }),
   stage: (repo: string, paths: string[]) => call<void>("stage", { repo, paths }),
   unstage: (repo: string, paths: string[]) => call<void>("unstage", { repo, paths }),
   stageLines: (repo: string, selection: T.LineSelection) => call<void>("stage_lines", { repo, selection }),
@@ -109,6 +109,9 @@ export const api = {
     call<void>("set_issue_state", { repo, forge, number, state }),
 
   // app
+  terminalWrite: (id: number, data: string) => call<void>("terminal_write", { id, data }),
+  terminalResize: (id: number, cols: number, rows: number) => call<void>("terminal_resize", { id, cols, rows }),
+  terminalClose: (id: number) => call<void>("terminal_close", { id }),
   launchRepo: () => call<string | null>("launch_repo"),
   recentRepos: () => call<T.RecentRepo[]>("recent_repos"),
   getSettings: () => call<T.Settings>("get_settings"),
@@ -133,4 +136,19 @@ export async function onEvent<P>(name: EventName, handler: (payload: P) => void)
   }
   const { mockListen } = await import("./mock");
   return mockListen(name, handler as (p: unknown) => void);
+}
+
+/** What a terminal prints, then the exit status of its program. */
+export type TerminalOutput = Uint8Array | { ended: number };
+
+/** Opens the agent from Settings on a terminal and streams what it prints. Returns its id. */
+export async function openAgentTerminal(repo: string, prompt: string, cols: number, rows: number, onOutput: (o: TerminalOutput) => void): Promise<number> {
+  if (BUNDLED || isTauri) {
+    const { Channel, invoke } = await import("@tauri-apps/api/core");
+    const channel = new Channel<ArrayBuffer | { ended: number }>();
+    channel.onmessage = (m) => onOutput(m instanceof ArrayBuffer ? new Uint8Array(m) : m);
+    return invoke<number>("ask_agent", { repo, prompt, cols, rows, onOutput: channel });
+  }
+  const { mockAgentTerminal } = await import("./mock");
+  return mockAgentTerminal(prompt, onOutput);
 }

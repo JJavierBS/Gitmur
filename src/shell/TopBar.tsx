@@ -56,7 +56,6 @@ export function TopBar({ repo, info }: { repo: string; info: RepoInfo }) {
   const head = headLabel(info);
   const lane = info.head.branch ? (refs.data?.find((r) => r.isHead)?.color ?? branchColor(info.head.branch)) : 0;
   const flood = useFlood(info.head.branch ?? info.head.oid ?? "", laneVar(lane));
-  const remote = info.upstream?.split("/")[0] ?? null;
 
   const showSwitcher = () => {
     const r = switcher.current!.getBoundingClientRect();
@@ -89,17 +88,7 @@ export function TopBar({ repo, info }: { repo: string; info: RepoInfo }) {
         <span className="head-name">{head.text}</span>
         {head.state && <span className="head-state">{head.state}</span>}
       </span>
-      {info.upstream ? (
-        <span className="ab" title={`${info.ahead} ahead, ${info.behind} behind ${info.upstream}`}>
-          <Icon name="up" size={12} />
-          {info.ahead}
-          <Icon name="down" size={12} />
-          {info.behind}
-          <span>{remote}</span>
-        </span>
-      ) : info.head.branch && !info.head.unborn ? (
-        <span className="ab">not pushed</span>
-      ) : null}
+      {!info.upstream && info.head.branch && !info.head.unborn && <span className="ab">not pushed</span>}
       <span className="sp" />
       <button className="find" onClick={() => openPalette()} aria-keyshortcuts="Control+K Meta+K">
         <Icon name="search" size={14} />
@@ -109,8 +98,8 @@ export function TopBar({ repo, info }: { repo: string; info: RepoInfo }) {
       <Button icon="fetch" onClick={() => void runAction("git.fetch")} disabled={busy} title="Fetch all remotes (read-back first)">
         Fetch
       </Button>
-      <Button icon="down" onClick={() => void runAction("git.pull")} disabled={busy || !info.head.branch} title="Pull into the current branch">
-        Pull
+      <Button icon="down" onClick={() => void runAction("git.pull")} disabled={busy || !info.head.branch} title={info.upstream ? `Pull ${info.upstream} into this branch` : "Pull into the current branch"}>
+        Pull{info.behind ? ` ${info.behind}` : ""}
       </Button>
       <Button variant="inkSolid" icon="up" onClick={() => void runAction("git.push")} disabled={busy || !info.head.branch} title="Push the current branch">
         Push{info.ahead ? ` ${info.ahead}` : ""}

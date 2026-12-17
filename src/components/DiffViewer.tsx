@@ -1,6 +1,6 @@
 import { Fragment, useMemo, type ReactNode } from "react";
 import type { DiffLine, FileDiff, Hunk } from "../ipc/types";
-import { byteRangesToIndices } from "../lib/text";
+import { byteRangesToIndices, hunkTitle } from "../lib/text";
 import { EmptyState } from "./EmptyState";
 import { ErrorStrip } from "./ErrorStrip";
 import { Skeleton } from "./Skeleton";
@@ -68,8 +68,8 @@ export function DiffViewer({ diff, loading, error, onRetry, mode = "unified", se
         return (
           <div key={hi} className={`hunk ${activeHunk === hi ? "active" : ""}`} role="rowgroup">
             <div className="hunk-h" role="row">
-              <span className="mono" role="cell">
-                {h.header}
+              <span className="mono" role="cell" title={h.header}>
+                {hunkTitle(h.header, h.newStart)}
               </span>
               {hunkActions && <span className="hunk-actions">{hunkActions(h, hi)}</span>}
             </div>

@@ -84,7 +84,7 @@ function AheadBehind({ r }: { r: RefInfo }) {
   if (!r.upstream) return <span className="m">local only</span>;
   const ahead = r.ahead ?? 0;
   const behind = r.behind ?? 0;
-  if (!ahead && !behind) return <span className="m">in sync</span>;
+  if (!ahead && !behind) return <span />;
   return (
     <span className="ab-cell" title={`${ahead} ahead, ${behind} behind ${r.upstream}`}>
       {ahead > 0 && (
@@ -124,15 +124,15 @@ function BranchDock({ repo, info, r }: { repo: string; info: RepoInfo; r: RefInf
   return (
     <Dock label="Branch detail">
       <Card lane={r.kind === "tag" ? undefined : r.color}>
-        <h3 className="mono">{r.short}</h3>
-        <div className="meta mono">
+        <h3>{r.short}</h3>
+        <div className="meta">
           {r.kind === "tag" ? "tag · " : r.kind === "remote" ? "remote branch · " : ""}
           {r.isHead && "checked out · "}
-          {r.upstream ? `tracks ${r.upstream} · ${r.ahead ?? 0} ahead, ${r.behind ?? 0} behind` : r.kind === "local" ? "no upstream" : r.name}
+          {r.upstream ? [`tracks ${r.upstream}`, r.ahead ? `${r.ahead} to push` : "", r.behind ? `${r.behind} to pull` : ""].filter(Boolean).join(" · ") : r.kind === "local" ? "no upstream" : r.name}
         </div>
         {d.data ? (
           <p className="body">
-            <span className="mono">{d.data.oid.slice(0, 7)}</span> {d.data.summary}
+            {d.data.summary}
             <br />
             <span className="m">
               {d.data.author.name} · {stamp(d.data.author.time)}
@@ -201,14 +201,6 @@ export function BranchesBay({ repo, info }: BayProps) {
             </Button>
           }
         />
-        <div className="hdr grid-branch" aria-hidden>
-          <span />
-          <span>Name</span>
-          <span>Upstream</span>
-          <span>Ahead/behind</span>
-          <span>Tip</span>
-          <span className="r">Age</span>
-        </div>
         {refs.isLoading && <Skeleton rows={8} />}
         {refs.isError && <ErrorStrip error={refs.error} title="Could not list branches" onRetry={() => void refs.refetch()} />}
         <div className="branch-list" role="listbox" aria-label="Branches and tags" ref={listRef} tabIndex={0} {...nav} aria-activedescendant={cur ? `br-${idx}` : undefined}>
@@ -245,10 +237,9 @@ export function BranchesBay({ repo, info }: BayProps) {
                       {r.kind === "tag" && <Icon name="tag" size={12} />} {r.short}
                       {r.isHead && <span className="sr-only">, checked out</span>}
                     </span>
-                    <span className="mono m ell">{r.upstream ?? ""}</span>
+                    <span className="mono m ell">{r.upstream && r.upstream.slice(r.upstream.indexOf("/") + 1) !== r.short ? r.upstream : ""}</span>
                     <AheadBehind r={r} />
-                    <span className="mono m">{r.target.slice(0, 7)}</span>
-                    <span className="mono r">{r.lastCommitTime ? age(r.lastCommitTime) : ""}</span>
+                    <span className="r">{r.lastCommitTime ? age(r.lastCommitTime) : ""}</span>
                   </Strip>
                 ))}
               </div>

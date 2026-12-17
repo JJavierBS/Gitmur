@@ -1,3 +1,4 @@
+import { useAgentPanel } from "../state/agentPanel";
 import { applyZoom, nextZoom, useZoom } from "../lib/zoom";
 import { api } from "../ipc/api";
 import type { RefInfo } from "../ipc/types";
@@ -26,7 +27,7 @@ export async function branchItems(c: ActionContext, opts: { remote?: boolean; ex
     .filter((r) => r.kind === "local" || (opts.remote !== false && r.kind === "remote"))
     .filter((r) => !(opts.excludeHead && r.isHead))
     .sort((a, b) => (a.kind === b.kind ? (b.lastCommitTime ?? 0) - (a.lastCommitTime ?? 0) : a.kind === "local" ? -1 : 1))
-    .map((r) => ({ id: r.name, label: r.short, mono: true, value: r.short, detail: `${r.target.slice(0, 7)}${r.lastCommitTime ? ` · ${age(r.lastCommitTime)}` : ""}` }));
+    .map((r) => ({ id: r.name, label: r.short, mono: true, value: r.short, detail: `${r.lastCommitTime ? age(r.lastCommitTime) : ""}` }));
 }
 
 async function latestUndoable(repo: string) {
@@ -57,6 +58,7 @@ export function registerBuiltinActions(): () => void {
       { id: "view.zoomIn", title: "Larger interface", group: "View", shortcut: ["mod+=", "mod++"], allowInInput: true, run: () => applyZoom(nextZoom(useZoom.getState().factor, 1)) },
       { id: "view.zoomOut", title: "Smaller interface", group: "View", shortcut: "mod+-", allowInInput: true, run: () => applyZoom(nextZoom(useZoom.getState().factor, -1)) },
       { id: "view.zoomReset", title: "Interface at normal size", group: "View", shortcut: "mod+0", allowInInput: true, run: () => applyZoom(1) },
+      { id: "view.agent", title: "Show or hide the agent panel", group: "View", shortcut: "mod+shift+j", allowInInput: true, enabled: () => useAgentPanel.getState().tabs.length > 0, run: () => useAgentPanel.getState().toggle() },
       { id: "view.dock", title: "Toggle detail dock", group: "View", shortcut: "mod+.", run: () => useApp.getState().toggleDock() },
 
       {

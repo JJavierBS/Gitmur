@@ -1,4 +1,5 @@
 import { ChipGroup } from "../../components/Chip";
+import { askAgent } from "../../actions/askAgent";
 import { Button } from "../../components/Button";
 import { DiffViewer } from "../../components/DiffViewer";
 import { FileEditor } from "../../components/FileEditor";
@@ -13,18 +14,21 @@ export function CommitDiff({ repo, oid, path, back }: { repo: string; oid: strin
   const setMode = useHistory((s) => s.setDiffMode);
   const diff = useCommitFileDiff(repo, oid, path);
   const editing = useEditor((s) => !!s.files[draftKey(repo, path)]);
-  if (editing) return <FileEditor key={path} repo={repo} path={path} line={diff.data?.hunks[0]?.newStart} />;
+  if (editing) return <FileEditor key={path} repo={repo} path={path} source="staged" line={diff.data?.hunks[0]?.newStart} />;
   return (
     <>
       <PaneHeader
         title={
           <span className="mono-title" title={path}>
-            {path} · {oid.slice(0, 7)}
+            {path}
           </span>
         }
         tools={
           <>
             {back}
+            <Button size="sm" icon="ask" combo="q" title="Ask your coding agent about this change" onClick={() => void askAgent({ path, oid })}>
+              Ask
+            </Button>
             <Button size="sm" icon="edit" combo="e" disabled={diff.data?.status === "deleted" || diff.data?.binary} title="Edit the version in your working tree" onClick={() => useEditor.getState().open(repo, path)}>
               Edit
             </Button>

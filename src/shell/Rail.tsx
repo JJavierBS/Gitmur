@@ -1,17 +1,17 @@
 import { RAIL_SLOTS, useBays, type BayDef } from "../bays/registry";
 import { Icon } from "../components/Icon";
 import { useAccounts, useJournal, useRefs, useStashes, useStatus } from "../hooks/data";
-import type { JournalEntry, RefInfo, RepoInfo } from "../ipc/types";
+import type { JournalEntry, RefInfo } from "../ipc/types";
 import { useHistory } from "../bays/history/store";
 import { laneVar } from "../lib/lanes";
-import { age, compactCount } from "../lib/time";
+import { plainTitle } from "../lib/text";
+import { age } from "../lib/time";
 import { useApp } from "../state/app";
 import { requestClearance } from "../state/clearance";
 
-function useCounts(repo: string, info: RepoInfo, bays: ReadonlyMap<string, BayDef>): Record<string, string | number | null> {
+function useCounts(repo: string, bays: ReadonlyMap<string, BayDef>): Record<string, string | number | null> {
   const status = useStatus(repo);
   const stashes = useStashes(repo);
-  const refs = useRefs(repo);
   const pulls = bays.get("pulls")?.useCount;
   const issues = bays.get("issues")?.useCount;
   // Registered bays are fixed after startup, so the hook order is stable.
@@ -19,12 +19,10 @@ function useCounts(repo: string, info: RepoInfo, bays: ReadonlyMap<string, BayDe
   const issueCount = issues ? issues(repo) : null;
   const s = status.data;
   return {
-    history: compactCount(info.commitCount),
     changes: s ? new Set([...s.staged, ...s.unstaged, ...s.conflicted].map((f) => f.path)).size : null,
     pulls: pullCount,
     issues: issueCount,
     stash: stashes.data?.length ?? null,
-    branches: refs.data?.filter((r) => r.kind === "local").length ?? null,
   };
 }
 
@@ -36,11 +34,10 @@ function JournalRow({ e }: { e: JournalEntry }) {
         className={`jr ${e.undone ? "undone" : ""}`}
         disabled={!can}
         onClick={() => void requestClearance({ kind: "undo", journalId: e.id })}
-        title={can ? `Undo: ${e.title} (read-back first)` : e.undone ? "Already undone" : "Cannot be undone"}
+        title={can ? `Undo: ${plainTitle(e.title)}, ${age(e.time)} ago` : e.undone ? "Already undone" : "Cannot be undone"}
       >
         <Icon name="undo" size={13} />
-        <span className="ell">{e.title}</span>
-        <span className="c">{age(e.time)}</span>
+        <span className="ell">{plainTitle(e.title)}</span>
       </button>
     </li>
   );
@@ -85,11 +82,11 @@ function RailBranches({ refs }: { refs: RefInfo[] }) {
   );
 }
 
-export function Rail({ repo, info }: { repo: string; info: RepoInfo }) {
+export function Rail({ repo }: { repo: string }) {
   const bay = useApp((s) => s.bay);
   const setBay = useApp((s) => s.setBay);
   const bays = useBays();
-  const counts = useCounts(repo, info, bays);
+  const counts = useCounts(repo, bays);
   const journal = useJournal(repo);
   const accounts = useAccounts();
   const refs = useRefs(repo);
@@ -103,7 +100,7 @@ export function Rail({ repo, info }: { repo: string; info: RepoInfo }) {
             <button className={`bay ${bay === s.id ? "on" : ""}`} aria-current={bay === s.id ? "page" : undefined} onClick={() => setBay(s.id)} aria-keyshortcuts={s.key} title={`${s.title} (${s.key})`}>
               <Icon name={s.icon} size={16} />
               <span>{s.title}</span>
-              <span className="c">{counts[s.id] ?? ""}</span>
+              <span className="c">{counts[s.id] || ""}</span>
             </button>
           </li>
         ))}
@@ -126,19 +123,12 @@ export function Rail({ repo, info }: { repo: string; info: RepoInfo }) {
             {a.kind === "github" ? "GitHub" : "Bitbucket"} · {a.username}
           </div>
         ))}
-        {accounts.data && !accounts.data.length && (
-          <div>
-            <b className="off" aria-hidden />
-            No forge account
-          </div>
-        )}
         {accounts.isError && (
           <div>
             <b className="off" aria-hidden />
             Forge accounts unavailable
           </div>
         )}
-        <div className="faint">Local git works offline</div>
       </div>
     </nav>
   );

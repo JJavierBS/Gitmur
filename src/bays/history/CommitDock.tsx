@@ -18,6 +18,11 @@ import { branchHere, commitMenu } from "./commitActions";
 import { Counts, STATUS_LETTER } from "./fileStatus";
 import { useHistory } from "./store";
 
+/** HEAD and `origin/x` say nothing new next to the local `x`. */
+function shownRefs(refs: string[], remotes: Set<string>): string[] {
+  return refs.filter((r) => (r === "HEAD" ? refs.length === 1 : !(remotes.has(r) && refs.includes(r.slice(r.indexOf("/") + 1)))));
+}
+
 export function CommitDock({ repo, lane }: { repo: string; lane: number }) {
   const oid = useHistory((s) => s.oid);
   const file = useHistory((s) => s.file);
@@ -51,8 +56,7 @@ export function CommitDock({ repo, lane }: { repo: string; lane: number }) {
 
   if (!oid) return <Dock label="Commit detail"><EmptyState title="No commit selected">Move with j and k; the selected commit shows here.</EmptyState></Dock>;
   const d = detail.data;
-  const add = files.reduce((n, f) => n + f.additions, 0);
-  const del = files.reduce((n, f) => n + f.deletions, 0);
+  const pills = shownRefs(d?.refs ?? [], new Set(refs.data?.filter((r) => r.kind === "remote").map((r) => r.short)));
   const localHere = (d?.refs ?? []).filter((r) => refs.data?.some((x) => x.short === r && x.kind === "local"));
 
   return (
@@ -77,21 +81,12 @@ export function CommitDock({ repo, lane }: { repo: string; lane: number }) {
           {d ? (
             <>
               <h3>{d.summary}</h3>
-              <div className="meta mono">
-                {d.oid.slice(0, 7)} · {d.author.name} · {stamp(d.author.time)}
-                {d.signed ? " · signed" : ""}
-                <br />
-                {d.parents.length ? `${d.parents.length > 1 ? "parents" : "parent"} ${d.parents.map((p) => p.slice(0, 7)).join(" ")}` : "root commit"}
-                {d.refs.length > 0 && (
-                  <>
-                    {" · on "}
-                    {d.refs.filter((r) => r !== "HEAD").slice(0, 3).join(", ")}
-                  </>
-                )}
+              <div className="meta" title={`${d.oid}${d.signed ? "\nsigned" : ""}`}>
+                {d.author.name} · {stamp(d.author.time)}
               </div>
-              {d.refs.length > 0 && (
+              {pills.length > 0 && (
                 <div className="card-refs">
-                  {d.refs.map((r) => (
+                  {pills.map((r) => (
                     <RefChip key={r} name={r} kind={r === "HEAD" ? "head" : refs.data?.find((x) => x.short === r)?.kind === "tag" ? "tag" : refs.data?.find((x) => x.short === r)?.kind === "remote" ? "remote" : "local"} />
                   ))}
                 </div>
@@ -106,7 +101,7 @@ export function CommitDock({ repo, lane }: { repo: string; lane: number }) {
           )}
         </Card>
       )}
-      <PaneHeader className="gap" title={`Files · ${files.length}`} tools={<span className="mono">{`+${add} −${del}`}</span>} />
+      <PaneHeader className="gap" title={files.length === 1 ? "1 file" : `${files.length} files`} />
       <div className="file-list" role="listbox" aria-label="Changed files" ref={listRef} tabIndex={0} {...nav}>
         {!d && detail.isLoading && <Skeleton rows={3} height={26} />}
         {files.map((f) => (

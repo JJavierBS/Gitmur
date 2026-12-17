@@ -5,7 +5,7 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::{Component, Path, PathBuf};
 
 use gitmur_model::cli::Git;
-use gitmur_model::model::EditableFile;
+use gitmur_model::model::{DiffSource, EditableFile};
 use gitmur_model::{Error, Result};
 
 use crate::exec;
@@ -64,14 +64,30 @@ fn decode(path: &str, bytes: &[u8]) -> Result<(String, bool)> {
     Ok((text.replace("\r\n", "\n"), true))
 }
 
-pub fn open(git: &Git, path: &str) -> Result<EditableFile> {
+/// What a diff from `source` compares the file with: the index for unstaged changes, the last
+/// commit for staged ones. A path the index does not hold cleanly falls back to the commit.
+fn base(git: &Git, path: &str, source: DiffSource) -> Result<Option<String>> {
+    let specs = match source {
+        DiffSource::Unstaged => vec![format!(":{path}"), format!("HEAD:{path}")],
+        DiffSource::Staged => vec![format!("HEAD:{path}")],
+    };
+    for spec in specs {
+        let out = exec::output(git, &["cat-file", "--filters", &spec], &[], None)?;
+        if out.ok() {
+            return Ok(String::from_utf8(out.stdout).ok().map(|t| t.replace("\r\n", "\n")));
+        }
+    }
+    Ok(None)
+}
+
+pub fn open(git: &Git, path: &str, source: DiffSource) -> Result<EditableFile> {
     let bytes = std::fs::read(locate(git, path)?)?;
     let (text, crlf) = decode(path, &bytes)?;
-    Ok(EditableFile { path: path.to_string(), text, version: version_of(&bytes), crlf })
+    Ok(EditableFile { path: path.to_string(), text, base: base(git, path, source)?, version: version_of(&bytes), crlf })
 }
 
 /// Writes `text` if the file still has the content `version` was read from; returns the new state.
-pub fn save(git: &Git, path: &str, text: &str, version: &str) -> Result<EditableFile> {
+pub fn save(git: &Git, path: &str, text: &str, version: &str, source: DiffSource) -> Result<EditableFile> {
     let full = locate(git, path)?;
     let before = std::fs::read(&full)?;
     if version_of(&before) != version {
@@ -95,5 +111,5 @@ pub fn save(git: &Git, path: &str, text: &str, version: &str) -> Result<Editable
             &mut |_| {},
         )?;
     }
-    open(git, path)
+    open(git, path, source)
 }

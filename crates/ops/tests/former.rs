@@ -2,7 +2,7 @@ mod common;
 
 use common::{Repo, git_in};
 use gitmur_ops::{Ops, edit, former, journal};
-use gitmur_model::model::Operation;
+use gitmur_model::model::{DiffSource, Operation};
 
 #[test]
 fn undo_still_works_after_taking_over_the_former_history() {
@@ -33,5 +33,5 @@ fn undo_still_works_after_taking_over_the_former_history() {
     assert_eq!(c.blocked, None);
     ops.execute(&r.git, &c.id, &mut |_| {}).unwrap();
     assert_eq!(std::fs::read_to_string(dir.join("a.txt")).unwrap(), "two\n");
-    assert_eq!(edit::open(&r.git, "a.txt").unwrap().text, "two\n");
+    assert_eq!(edit::open(&r.git, "a.txt", DiffSource::Unstaged).unwrap().text, "two\n");
 }

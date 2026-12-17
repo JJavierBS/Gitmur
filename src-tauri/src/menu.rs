@@ -14,6 +14,12 @@ pub fn is_action(id: &str) -> bool {
     PREFIXES.iter().any(|p| id.starts_with(p))
 }
 
+/// Cmd shortcuts are free on macOS. Elsewhere the menu would take Ctrl+O, Ctrl+C and friends away
+/// from the terminal, so the UI handles those keys itself.
+fn menu_key(key: &'static str) -> Option<&'static str> {
+    cfg!(target_os = "macos").then_some(key)
+}
+
 pub fn build<R: Runtime>(app: &AppHandle<R>, recents: &[RecentRepo]) -> tauri::Result<Menu<R>> {
     let item = |id: &str, text: &str, accel: Option<&str>| MenuItem::with_id(app, id, text, true, accel);
 
@@ -28,13 +34,13 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, recents: &[RecentRepo]) -> tauri::R
         "File",
         true,
         &[
-            &item("file.open", "Open Repository...", Some("CmdOrCtrl+O"))?,
-            &item("file.clone", "Clone Repository...", Some("CmdOrCtrl+Shift+O"))?,
+            &item("file.open", "Open Repository...", menu_key("CmdOrCtrl+O"))?,
+            &item("file.clone", "Clone Repository...", menu_key("CmdOrCtrl+Shift+O"))?,
             &recent,
             #[cfg(not(target_os = "macos"))]
             &PredefinedMenuItem::separator(app)?,
             #[cfg(not(target_os = "macos"))]
-            &item("app.settings", "Settings", Some("CmdOrCtrl+,"))?,
+            &item("app.settings", "Settings", menu_key("CmdOrCtrl+,"))?,
             #[cfg(not(target_os = "macos"))]
             &PredefinedMenuItem::quit(app, None)?,
             #[cfg(target_os = "macos")]
@@ -42,6 +48,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, recents: &[RecentRepo]) -> tauri::R
         ],
     )?;
 
+    #[cfg(target_os = "macos")]
     let edit = Submenu::with_items(
         app,
         "Edit",
@@ -67,7 +74,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, recents: &[RecentRepo]) -> tauri::R
     ];
     let view = Submenu::new(app, "View", true)?;
     for (id, text, accel) in bays {
-        view.append(&item(id, text, Some(accel))?)?;
+        view.append(&item(id, text, menu_key(accel))?)?;
     }
     view.append(&PredefinedMenuItem::separator(app)?)?;
     view.append(&PredefinedMenuItem::fullscreen(app, None)?)?;
@@ -109,6 +116,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, recents: &[RecentRepo]) -> tauri::R
             #[cfg(target_os = "macos")]
             &app_menu,
             &file,
+            #[cfg(target_os = "macos")]
             &edit,
             &view,
             &window,

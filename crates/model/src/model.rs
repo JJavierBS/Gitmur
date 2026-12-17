@@ -296,6 +296,8 @@ pub struct EditableFile {
     pub path: String,
     /// Content with plain `\n` line endings, whatever the file uses.
     pub text: String,
+    /// The text the file is compared with while editing; `None` when git does not have it.
+    pub base: Option<String>,
     /// Identifies the content on disk; saving requires the one that was opened.
     pub version: String,
     pub crlf: bool,
@@ -708,11 +710,18 @@ pub struct Settings {
     pub journal_retention_days: u32,
     pub fetch_interval_minutes: u32,
     pub diff_context_lines: u32,
+    /// Command that opens a coding agent; `{prompt}` stands for the question.
+    #[serde(default = "default_agent_command")]
+    pub agent_command: String,
+}
+
+fn default_agent_command() -> String {
+    "claude --continue --fork-session {prompt}".into()
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { skip_readback: false, journal_retention_days: 30, fetch_interval_minutes: 5, diff_context_lines: 3 }
+        Self { skip_readback: false, journal_retention_days: 30, fetch_interval_minutes: 5, diff_context_lines: 3, agent_command: default_agent_command() }
     }
 }
 

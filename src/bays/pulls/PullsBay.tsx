@@ -4,7 +4,6 @@ import { ChipGroup } from "../../components/Chip";
 import { EmptyState } from "../../components/EmptyState";
 import { ErrorStrip } from "../../components/ErrorStrip";
 import { Icon } from "../../components/Icon";
-import { Kbd } from "../../components/Kbd";
 import { openContextMenu } from "../../components/Menu";
 import { PaneHeader } from "../../components/Pane";
 import { Skeleton } from "../../components/Skeleton";
@@ -326,22 +325,14 @@ function Board({ repo, info }: BayProps) {
         <footer className="pr-foot">
           <span>
             Cards filled with color are waiting on you.{" "}
-            {changed ? (
+            {changed && (
               <>
-                <b className="pencil">Red dot:</b> changed since you last looked ({changed.changeNote} on #{changed.number}).
-              </>
-            ) : (
-              <>
-                <b className="pencil">A red dot</b> marks what changed since you last looked.
+                <b className="pencil">Red dot:</b> {changed.changeNote} on #{changed.number}.
               </>
             )}
           </span>
           <span className="sp" />
-          <span className="mono">
-            <Kbd>h</Kbd>
-            <Kbd>l</Kbd> columns · fetched {ago(list.data.fetchedAt)}
-            {list.data.stale ? " · offline cache" : " · cached for offline"}
-          </span>
+          {list.data.stale && <span>offline, fetched {ago(list.data.fetchedAt)}</span>}
         </footer>
       )}
     </section>

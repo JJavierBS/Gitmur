@@ -9,6 +9,7 @@ use gitmur_model::{Error, Result};
 use gitmur_ops::Ops;
 
 use crate::merge::PendingMerges;
+use crate::terminal::Terminals;
 use crate::watcher::Watcher;
 
 pub struct Inner {
@@ -17,6 +18,7 @@ pub struct Inner {
     pub store: Arc<Store>,
     pub forges: Forges,
     pub merges: PendingMerges,
+    pub terminals: Terminals,
     repos: Mutex<HashMap<String, Repo>>,
     watchers: Mutex<HashMap<String, Watcher>>,
 }
@@ -44,6 +46,7 @@ impl AppState {
             forges: Forges::new(store.clone()),
             store,
             merges: PendingMerges::default(),
+            terminals: Terminals::default(),
             repos: Mutex::new(HashMap::new()),
             watchers: Mutex::new(HashMap::new()),
         }))

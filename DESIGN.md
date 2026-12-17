@@ -242,11 +242,13 @@ State colors.
 - **Code** (400, 14px on a 22px line): diffs and conflict panes.
 
 ### Named Rules
+**The Once Rule.** A fact appears in one place. Hashes live in tooltips, menus and copy actions, not in rows. Counts sit on the control that acts on them (3 on Push, not beside it). Zero, "in sync" and empty values show nothing. Lists have no column headings when their contents explain themselves.
+
 **The Mono Means Machine Rule.** Monospace is for text git or a compiler would read: code, hashes, paths, hunk headers, and fields that take such values. People, dates, statuses, counts and prose use the UI face.
 
 ## Layout
 
-The window is three rows: a 54px top bar, the working area, and a footer that is either a 34px idle line or the clearance panel. The working area is a 236px rail plus one view. History, issues and pull request review add a dock on the right (29vw, held between 330px and 460px); branches and rebase use a 380px dock; changes and stash put a 440px or 400px list to the left of the diff.
+The window is three rows: a 54px top bar, the working area, and the clearance panel, which takes space only while something waits. An agent terminal can open under the view. The working area is a 236px rail plus one view. History, issues and pull request review add a dock on the right (29vw, held between 330px and 460px); branches and rebase use a 380px dock; changes and stash put a 440px or 400px list to the left of the diff.
 
 History is the home view. Uncommitted work is pinned above the graph as the next point of the current branch, a hollow node on a dashed line; selecting it turns the dock into the staging and commit panel. Selecting a file in the dock, committed or not, opens its diff in place of the graph, and Esc brings the graph back.
 
@@ -254,7 +256,7 @@ Columns are separated by ground and space. There are no divider lines between pa
 
 The history graph is a wide column, not a gutter: lanes are 22px apart, and the column runs from 132px to 396px, capped at 36% of the pane.
 
-Below 1200px the rail narrows to 190px, the left lists and branch dock shrink, and settings becomes one column. Below 1080px search collapses to its icon and the clearance title moves to its own line. Lists also respond to the width of their own pane: history gives up author and hash, branches gives up the upstream and then the hash. The message and the branch name are never dropped.
+Below 1200px the rail narrows to 190px, the left lists and branch dock shrink, and settings becomes one column. Below 1080px search collapses to its icon and the clearance title moves to its own line. Lists also respond to the width of their own pane: history gives up the author, branches gives up the upstream. The message and the branch name are never dropped.
 
 ## Elevation & Depth
 

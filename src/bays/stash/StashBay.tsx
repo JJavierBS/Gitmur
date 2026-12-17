@@ -73,7 +73,7 @@ export function StashBay({ repo }: BayProps) {
   return (
     <div className="bay-grid stash">
       <section className="pane" aria-label="Stash entries">
-        <PaneHeader title="Stash changes" tools={<span className="mono faint">{changes ? `${changes} changed ${changes === 1 ? "file" : "files"}` : "working tree clean"}</span>} />
+        <PaneHeader title="Stash changes" />
         <form
           className="stash-form card"
           onSubmit={(e) => {
@@ -91,7 +91,7 @@ export function StashBay({ repo }: BayProps) {
             </Button>
           </div>
         </form>
-        <PaneHeader className="gap" title={`Entries · ${list.length}`} tools={cur && <span className="faint">A apply · P pop · D drop</span>} />
+        <PaneHeader className="gap" title={`Entries · ${list.length}`} />
         {stashes.isLoading && <Skeleton rows={3} height={44} />}
         {stashes.isError && <ErrorStrip error={stashes.error} title="Could not list stashes" onRetry={() => void stashes.refetch()} />}
         {stashes.data && !list.length && (
@@ -115,9 +115,8 @@ export function StashBay({ repo }: BayProps) {
                 ])
               }
             >
-              <div className="stash-top mono">
-                <b>{`stash@{${s.index}}`}</b>
-                <span className="m">{s.branch ?? "detached"}</span>
+              <div className="stash-top">
+                <span className="m ell">{s.branch ?? "detached"}</span>
                 <span className="m">{age(s.time)}</span>
               </div>
               <div className="ell">{s.message}</div>
@@ -143,7 +142,7 @@ export function StashBay({ repo }: BayProps) {
         {cur && curFile ? (
           <>
             <PaneHeader
-              title={<span className="mono-title">{`stash@{${cur.index}}`} · {curFile}</span>}
+              title={<span className="mono-title">{curFile}</span>}
               tools={
                 <>
                   <Button size="sm" keyLabel="A" onClick={() => void stashOps.apply(cur.index)}>Apply</Button>
