@@ -53,7 +53,7 @@ const actions = new Map<string, Action>();
 const listeners = new Set<() => void>();
 let version = 0;
 let contextProvider: () => ActionContext = () => ({ repo: null, info: null, settings: null, bay: "history" });
-let clearanceRunner: (op: Operation, direct?: boolean) => Promise<void> = async () => {};
+let clearanceRunner: (op: Operation, direct?: boolean) => Promise<unknown> = async () => {};
 let argOpener: (actionId: string) => void = () => {};
 const usage = new Map<string, number>();
 
@@ -90,7 +90,7 @@ export const actionsVersion = () => version;
 
 export function configureActions(opts: {
   context: () => ActionContext;
-  requestClearance: (op: Operation, direct?: boolean) => Promise<void>;
+  requestClearance: (op: Operation, direct?: boolean) => Promise<unknown>;
   openArgument: (actionId: string) => void;
 }) {
   contextProvider = opts.context;
@@ -137,7 +137,7 @@ export function recencyBoost(id: string, now = Date.now()): number {
 
 /**
  * Runs an action. With an argument step and no argument, it opens the palette at that step.
- * With an operation, it goes through a clearance (`direct` skips the read-back when settings allow).
+ * With an operation, it goes through a clearance: safe operations run at once, destructive ones ask first (`direct` also skips the preview when the user turned it on).
  */
 export async function runAction(id: string, arg?: string, opts: { direct?: boolean } = {}): Promise<boolean> {
   const a = actions.get(id);

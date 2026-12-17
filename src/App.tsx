@@ -9,6 +9,7 @@ import { ErrorStrip } from "./components/ErrorStrip";
 import { Skeleton } from "./components/Skeleton";
 import { Toasts } from "./components/Toast";
 import { useRepoInfo, useSettings } from "./hooks/data";
+import { useStartupUpdateCheck } from "./hooks/updater";
 import { api, isTauri, onEvent } from "./ipc/api";
 import type { RepoChanged } from "./ipc/types";
 import { AgentPanel } from "./shell/AgentPanel";
@@ -17,6 +18,7 @@ import { Palette } from "./shell/Palette";
 import { PlaceholderBay } from "./shell/PlaceholderBay";
 import { Rail } from "./shell/Rail";
 import { TopBar } from "./shell/TopBar";
+import { UpdateBanner } from "./shell/UpdateBanner";
 import { Welcome } from "./shell/Welcome";
 import { useHistory } from "./bays/history/store";
 import { useApp } from "./state/app";
@@ -96,6 +98,7 @@ export function App() {
   const settings = useSettings();
   const setSettings = useApp((s) => s.setSettings);
   const booting = useBoot();
+  useStartupUpdateCheck();
 
   useEffect(() => {
     if (settings.data) setSettings(settings.data);
@@ -127,6 +130,7 @@ export function App() {
     <div className={`win ${repo ? "" : "win-welcome"}`}>
       {booting ? <div className="boot"><Skeleton rows={12} /></div> : repo ? <Workspace repo={repo} /> : <Welcome />}
       <ClearanceBar />
+      <UpdateBanner />
       {(palette || prompt) && <Palette key={JSON.stringify(palette) + (prompt?.title ?? "")} />}
       {useApp((s) => s.shortcuts) && <Shortcuts />}
       <ContextMenu />

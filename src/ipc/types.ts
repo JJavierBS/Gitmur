@@ -457,7 +457,7 @@ export interface RecentRepo {
 }
 
 export interface Settings {
-  skipReadback: boolean;
+  confirmBeforeRun: boolean;
   journalRetentionDays: number;
   fetchIntervalMinutes: number;
   diffContextLines: number;

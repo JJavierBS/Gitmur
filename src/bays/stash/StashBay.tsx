@@ -79,7 +79,7 @@ export function StashBay({ repo }: BayProps) {
           className="stash-form card"
           onSubmit={(e) => {
             e.preventDefault();
-            void requestClearance({ kind: "stashPush", message: message.trim() || null, includeUntracked: untracked }).then(() => setMessage(""));
+            void requestClearance({ kind: "stashPush", message: message.trim() || null, includeUntracked: untracked }).then((ok) => ok && setMessage(""));
           }}
         >
           <input value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Message (optional): what you were trying" aria-label="Stash message" />

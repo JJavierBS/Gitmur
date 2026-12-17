@@ -63,6 +63,7 @@ export function branchMenu(r: RefInfo, info: RepoInfo): MenuItem[] {
     { label: "Rename…", combo: "r", run: () => void renameBranch(r.short), separated: true },
     { label: "Show in history", run: () => (useApp.getState().setBay("history"), useHistory.getState().jumpTo(r.target)) },
     { label: "Delete…", combo: "d", danger: true, disabled: r.isHead, run: () => void requestClearance({ kind: "deleteBranch", name: r.short, force: false }), separated: true },
+    { label: "Force delete…", danger: true, disabled: r.isHead, run: () => void requestClearance({ kind: "deleteBranch", name: r.short, force: true }) },
   ];
 }
 

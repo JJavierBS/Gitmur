@@ -1,33 +1,87 @@
-# Builds installers when a tag like v0.1.0 is pushed and attaches them to a draft release.
+# Builds signed installers and updater artifacts when a tag like v0.1.0 is pushed,
+# uploads them with latest.json to a draft GitHub release, and publishes the release
+# once every platform job succeeds so /releases/latest/download/latest.json is atomic.
 #
-# Secrets (optional; without them the macOS build is unsigned and not notarized):
+# Updater signing secrets (required for auto-update artifacts and latest.json):
+#   TAURI_SIGNING_PRIVATE_KEY           minisign private key matching plugins.updater.pubkey
+#   TAURI_SIGNING_PRIVATE_KEY_PASSWORD  password for TAURI_SIGNING_PRIVATE_KEY (if encrypted)
+#
+# macOS signing/notarization secrets (optional; without them macOS builds are unsigned):
 #   APPLE_CERTIFICATE            base64 of the Developer ID Application .p12
 #   APPLE_CERTIFICATE_PASSWORD   password of that .p12
 #   APPLE_SIGNING_IDENTITY       e.g. "Developer ID Application: Name (TEAMID)"
 #   APPLE_ID                     Apple ID used for notarization
 #   APPLE_PASSWORD               app-specific password for that Apple ID
 #   APPLE_TEAM_ID                Apple developer team id
-# Linux bundles are not signed unless TAURI_SIGNING_PRIVATE_KEY (updater key) is added later.
 name: Release
 
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing git tag to build and release (e.g. v0.1.0)"
+        required: true
+        type: string
+      draft:
+        description: "Keep the release as a draft instead of publishing it"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
 
 jobs:
+  create-release:
+    runs-on: ubuntu-24.04
+    outputs:
+      release_id: ${{ steps.prepare.outputs.release_id }}
+      tag_name: ${{ steps.prepare.outputs.tag_name }}
+    steps:
+      - name: Create or reuse draft release
+        id: prepare
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          TAG="${INPUT_TAG:-${GITHUB_REF_NAME}}"
+          echo "tag_name=${TAG}" >> "$GITHUB_OUTPUT"
+
+          EXISTING_ID="$(gh api "/repos/${GITHUB_REPOSITORY}/releases" --paginate \
+            --jq ".[] | select(.tag_name == \"${TAG}\") | .id" | head -n 1)"
+
+          if [ -n "${EXISTING_ID}" ]; then
+            echo "Reusing existing release ${EXISTING_ID} for ${TAG}"
+            echo "release_id=${EXISTING_ID}" >> "$GITHUB_OUTPUT"
+          else
+            CREATED_ID="$(gh api --method POST "/repos/${GITHUB_REPOSITORY}/releases" \
+              -f tag_name="${TAG}" \
+              -f target_commitish="${GITHUB_SHA}" \
+              -f name="Gitmur ${TAG}" \
+              -f body="See the assets below to download and install." \
+              -F draft=true \
+              -F prerelease=false \
+              -F generate_release_notes=true \
+              --jq '.id')"
+            echo "Created draft release ${CREATED_ID} for ${TAG}"
+            echo "release_id=${CREATED_ID}" >> "$GITHUB_OUTPUT"
+          fi
+
   release:
+    needs: create-release
     strategy:
       fail-fast: false
       matrix:
         include:
+          # `app` is required alongside `dmg` so tauri-bundler archives `.app.tar.gz` + `.sig`
+          # for `createUpdaterArtifacts: true`; tauri-action skips uploading the raw `.app` folder.
           - os: macos-latest
-            args: --target aarch64-apple-darwin --bundles dmg
+            args: --target aarch64-apple-darwin --bundles dmg,app
             rust_targets: aarch64-apple-darwin
           - os: macos-latest
-            args: --target x86_64-apple-darwin --bundles dmg
+            args: --target x86_64-apple-darwin --bundles dmg,app
             rust_targets: x86_64-apple-darwin
           - os: ubuntu-24.04
             args: --bundles deb,rpm,appimage
@@ -35,6 +89,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.create-release.outputs.tag_name }}
 
       - name: Install Linux dependencies
         if: runner.os == 'Linux'
@@ -43,7 +99,7 @@ jobs:
           sudo apt-get install -y \
             libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
             librsvg2-dev libsoup-3.0-dev libssl-dev libdbus-1-dev \
-            build-essential curl wget file patchelf rpm
+            build-essential curl wget file patchelf rpm xdg-utils
 
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
@@ -61,6 +117,9 @@ jobs:
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          APPIMAGE_EXTRACT_AND_RUN: "1"
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
@@ -68,9 +127,128 @@ jobs:
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: "Gitmur ${{ github.ref_name }}"
-          releaseBody: "See the assets below to download and install."
+          releaseId: ${{ needs.create-release.outputs.release_id }}
+          tagName: ${{ needs.create-release.outputs.tag_name }}
+          releaseName: "Gitmur ${{ needs.create-release.outputs.tag_name }}"
+          releaseBody: ""
           releaseDraft: true
           prerelease: false
+          includeUpdaterJson: true
+          retryAttempts: 3
           args: ${{ matrix.args }}
+
+  publish:
+    needs: [create-release, release]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Verify latest.json platforms and publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_ID: ${{ needs.create-release.outputs.release_id }}
+          TAG: ${{ needs.create-release.outputs.tag_name }}
+          KEEP_DRAFT: ${{ github.event_name == 'workflow_dispatch' && inputs.draft || false }}
+        run: |
+          WORKDIR="$(mktemp -d)"
+          cd "${WORKDIR}"
+
+          gh api "/repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}" > release.json
+          gh release download "${TAG}" --pattern "*.sig" --pattern "latest.json" || true
+
+          # Reconcile latest.json against every uploaded .sig asset in case matrix jobs
+          # raced when updating latest.json concurrently.
+          python3 - <<'PY'
+          import glob, json, os, re, urllib.parse
+
+          tag = os.environ["TAG"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          with open("release.json", "r", encoding="utf-8") as f:
+              release = json.load(f)
+
+          assets = {a["name"]: a["browser_download_url"] for a in release.get("assets", [])}
+          sig_files = sorted(glob.glob("*.sig"))
+          if not sig_files:
+              print("No .sig files found on release; skipping latest.json reconciliation.")
+              raise SystemExit(0)
+
+          if os.path.exists("latest.json"):
+              with open("latest.json", "r", encoding="utf-8") as f:
+                  manifest = json.load(f)
+          else:
+              version = tag.lstrip("v")
+              manifest = {
+                  "version": version,
+                  "notes": release.get("body") or "",
+                  "pub_date": release.get("created_at") or "",
+                  "platforms": {},
+              }
+
+          if not manifest.get("notes") and release.get("body"):
+              body = release["body"].replace("See the assets below to download and install.", "").strip()
+              if body:
+                  manifest["notes"] = body
+
+          platforms = manifest.setdefault("platforms", {})
+          changed = False
+
+          def fix_url(url: str) -> str:
+              return re.sub(
+                  r"/download/untagged-[^/]+/",
+                  f"/download/{urllib.parse.quote(tag)}/",
+                  url,
+              )
+
+          for key, entry in list(platforms.items()):
+              fixed = fix_url(entry["url"])
+              if fixed != entry["url"]:
+                  entry["url"] = fixed
+                  changed = True
+
+          for sig_name in sig_files:
+              target_asset = sig_name[:-4]
+              raw_url = assets.get(target_asset)
+              if not raw_url:
+                  continue
+              url = fix_url(raw_url)
+              with open(sig_name, "r", encoding="utf-8") as f:
+                  signature = f.read()
+
+              keys = []
+              if target_asset.endswith(".app.tar.gz"):
+                  if "aarch64" in target_asset or "arm64" in target_asset:
+                      keys = ["darwin-aarch64", "darwin-aarch64-app"]
+                  elif "x64" in target_asset or "x86_64" in target_asset:
+                      keys = ["darwin-x86_64", "darwin-x86_64-app"]
+              elif target_asset.endswith(".deb"):
+                  arch = "aarch64" if ("arm64" in target_asset or "aarch64" in target_asset) else "x86_64"
+                  keys = [f"linux-{arch}-deb"]
+              elif target_asset.endswith(".rpm"):
+                  arch = "aarch64" if "aarch64" in target_asset else "x86_64"
+                  keys = [f"linux-{arch}-rpm"]
+              elif target_asset.endswith(".AppImage") or target_asset.endswith(".AppImage.tar.gz"):
+                  arch = "aarch64" if ("aarch64" in target_asset or "arm64" in target_asset) else "x86_64"
+                  keys = [f"linux-{arch}", f"linux-{arch}-appimage"]
+
+              for k in keys:
+                  if platforms.get(k) != {"signature": signature, "url": url}:
+                      platforms[k] = {"signature": signature, "url": url}
+                      changed = True
+
+          if changed or not os.path.exists("latest.json"):
+              with open("latest.json", "w", encoding="utf-8") as f:
+                  json.dump(manifest, f, indent=2)
+              open(".needs_upload", "w").close()
+              print("Reconciled latest.json platforms:", sorted(platforms.keys()))
+          else:
+              print("latest.json already complete:", sorted(platforms.keys()))
+          PY
+
+          if [ -f ".needs_upload" ]; then
+            gh release upload "${TAG}" latest.json --clobber
+          fi
+
+          if [ "${KEEP_DRAFT}" = "true" ]; then
+            echo "Keeping release ${TAG} as draft (workflow_dispatch draft=true)."
+          else
+            gh release edit "${TAG}" --draft=false --latest
+            echo "Published release ${TAG}."
+          fi

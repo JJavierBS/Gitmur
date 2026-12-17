@@ -430,7 +430,7 @@ mod tests {
     fn settings_round_trip_and_default() {
         let s = Store::open_in_memory().unwrap();
         assert_eq!(s.settings().unwrap(), Settings::default());
-        let custom = Settings { skip_readback: true, diff_context_lines: 7, ..Settings::default() };
+        let custom = Settings { confirm_before_run: true, diff_context_lines: 7, ..Settings::default() };
         s.save_settings(&custom).unwrap();
         assert_eq!(s.settings().unwrap(), custom);
     }

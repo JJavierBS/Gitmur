@@ -31,7 +31,7 @@ let recents: T.RecentRepo[] = [
   { path: `${DEMO_HOME}/gitmur-docs`, name: "gitmur-docs", openedAt: now() - 2 * 86400 },
   { path: `${DEMO_HOME}/keyring-rs`, name: "keyring-rs", openedAt: now() - 9 * 86400 },
 ];
-const DEFAULT_SETTINGS: T.Settings = { skipReadback: false, journalRetentionDays: 30, fetchIntervalMinutes: 10, diffContextLines: 3, agentCommand: "claude --continue --fork-session {prompt}" };
+const DEFAULT_SETTINGS: T.Settings = { confirmBeforeRun: false, journalRetentionDays: 30, fetchIntervalMinutes: 10, diffContextLines: 3, agentCommand: "claude --continue --fork-session {prompt}" };
 
 function loadSettings(): T.Settings {
   try {

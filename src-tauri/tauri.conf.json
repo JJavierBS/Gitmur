@@ -31,7 +31,8 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["dmg", "deb"],
+    "createUpdaterArtifacts": true,
+    "targets": ["dmg", "app", "deb"],
     "category": "DeveloperTool",
     "shortDescription": "Desktop git client",
     "longDescription": "Gitmur is a desktop git client with a commit graph, safe write operations with read-back and undo, and pull request and issue views.",
@@ -48,6 +49,14 @@
     "linux": {
       "deb": { "depends": ["git", "libssl3t64 | libssl3"] },
       "rpm": { "depends": ["git", "openssl-libs"] }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDkxNTc2NjhDMTNDODRENzgKUldSNFRjZ1RqR1pYa2VkUTh6T1NPVjJLOWRtZEdmT1NuZGZwNWFYWmdQSjRLMU5sM0ZIWVJkNVEK",
+      "endpoints": [
+        "https://github.com/JJavierBS/Gitmur/releases/latest/download/latest.json"
+      ]
     }
   }
 }

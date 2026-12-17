@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { CustomizeCard } from "./CustomizeCard";
+import { UpdateCard } from "./UpdateCard";
 import { AgentPicker } from "./AgentPicker";
 import { Button } from "../../components/Button";
 import { Card } from "../../components/Dock";
@@ -187,6 +188,21 @@ export function SettingsBay(_props: BayProps) {
     }
   };
 
+  /** This one saves as soon as it is toggled, so the next operation already behaves the new way. */
+  const toggleConfirm = async (confirmBeforeRun: boolean) => {
+    if (!form || !settings.data) return;
+    set({ confirmBeforeRun });
+    const next = { ...settings.data, confirmBeforeRun };
+    try {
+      await api.saveSettings(next);
+      useApp.getState().setSettings(next);
+      await queryClient.invalidateQueries({ queryKey: ["settings"] });
+    } catch (e) {
+      set({ confirmBeforeRun: !confirmBeforeRun });
+      toast(`Setting not saved: ${errorMessage(e)}`, "danger");
+    }
+  };
+
   const has = (k: ForgeKind) => !!accounts.data?.some((a) => a.kind === k);
   const set = (p: Partial<Settings>) => form && setForm({ ...form, ...p });
   const back = () => {
@@ -237,6 +253,7 @@ export function SettingsBay(_props: BayProps) {
             </div>
 
             <div>
+              <UpdateCard />
               <CustomizeCard />
               <h3 className="label set-section">Behaviour</h3>
               {!form ? (
@@ -251,11 +268,11 @@ export function SettingsBay(_props: BayProps) {
                 >
                   <Card className="set-card">
                     <label className="set-check">
-                      <input type="checkbox" checked={form.skipReadback} onChange={(e) => set({ skipReadback: e.target.checked })} />
+                      <input type="checkbox" checked={form.confirmBeforeRun} onChange={(e) => void toggleConfirm(e.target.checked)} />
                       <span>
-                        <b>Skip the read-back for safe operations</b>
+                        <b>Preview safe operations before running</b>
                         <span className="set-help">
-                          Fetch, checkout, branch creation and other non-destructive operations run as soon as you choose them, without showing what they will do first. Destructive operations (reset, force-push, discard, drop, delete, abort) and blocked ones always read back.
+                          Off by default: fetch, pull, push, checkout, branching, stash and other safe, reversible operations run immediately, and the result has a one-click Undo. Destructive operations (force push, discard, hard reset, drop, delete, abort) always ask for confirmation. Turn this on to see what every operation will do before it runs.
                         </span>
                       </span>
                     </label>

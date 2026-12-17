@@ -705,8 +705,11 @@ pub struct RecentRepo {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct Settings {
-    /// When false (default), every write shows its read-back before running.
-    pub skip_readback: bool,
+    /// When false (default), safe and reversible operations run immediately; only destructive ones
+    /// ask first. When true, every operation shows a preview before it runs. Settings saved by older
+    /// versions (with `skipReadback`) deserialize to the default.
+    #[serde(default)]
+    pub confirm_before_run: bool,
     pub journal_retention_days: u32,
     pub fetch_interval_minutes: u32,
     pub diff_context_lines: u32,
@@ -721,7 +724,7 @@ fn default_agent_command() -> String {
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { skip_readback: false, journal_retention_days: 30, fetch_interval_minutes: 5, diff_context_lines: 3, agent_command: default_agent_command() }
+        Self { confirm_before_run: false, journal_retention_days: 30, fetch_interval_minutes: 5, diff_context_lines: 3, agent_command: default_agent_command() }
     }
 }
 

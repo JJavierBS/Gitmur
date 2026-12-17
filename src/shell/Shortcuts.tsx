@@ -6,9 +6,9 @@ import { useApp } from "../state/app";
 const NAV: [string, string][] = [
   ["j / k", "Next / previous item"],
   ["g / Shift+G", "First / last item"],
-  ["Enter", "Open; in a read-back, run it"],
+  ["Enter", "Open; in a confirmation, run it"],
   ["Space", "Mark (several commits)"],
-  ["Esc", "Cancel the read-back, close"],
+  ["Esc", "Cancel dialog, close"],
 ];
 
 /** Every bound action, grouped as in the palette. Opened with ? or Help > Keyboard shortcuts. */

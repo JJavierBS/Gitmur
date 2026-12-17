@@ -1,7 +1,7 @@
 import { useMenu } from "../components/Menu";
 import { comboFromEvent, isEditableTarget } from "../lib/platform";
 import { useApp } from "../state/app";
-import { armClearance, cancelClearance, runClearance, useClearanceStore } from "../state/clearance";
+import { cancelClearance, runClearance, useClearanceStore } from "../state/clearance";
 import { findByShortcut, getActionContext, runAction } from "./registry";
 
 const ACTIVATES = new Set(["BUTTON", "A", "SUMMARY"]);
@@ -38,17 +38,12 @@ export function handleKeyDown(e: KeyboardEvent): void {
     }
   }
 
-  if (cl.phase === "review" && cl.clearance && combo === "enter" && !editable) {
-    const isRun = target?.dataset.run === "danger";
-    if (onControl && !target?.dataset.run) return;
-    e.preventDefault();
-    if (cl.clearance.blocked) return;
-    if (cl.clearance.destructive && !isRun) {
-      armClearance(true);
-      document.querySelector<HTMLButtonElement>("[data-run=danger]")?.focus();
-      return;
+  // The confirmation dialog owns the keyboard: Enter on a focused button activates it, anything else waits.
+  if (cl.phase === "review" && cl.clearance) {
+    if (combo === "enter" && !onControl && !editable) {
+      e.preventDefault();
+      if (!cl.clearance.blocked) void runClearance();
     }
-    void runClearance();
     return;
   }
 

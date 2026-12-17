@@ -121,7 +121,7 @@ export function RebaseBay({ repo, info }: BayProps) {
             </Button>
           }
         >
-          Every commit on {info.head.branch ?? "HEAD"} that is not on the base becomes a row you can reorder, reword, squash or drop. Nothing runs until the read-back.
+          Every commit on {info.head.branch ?? "HEAD"} that is not on the base becomes a row you can reorder, reword, squash or drop. Nothing runs until you start the rebase.
         </EmptyState>
       </section>
     );
@@ -266,12 +266,12 @@ export function RebaseBay({ repo, info }: BayProps) {
             ))}
             {summary.reordered && <li>reordered</li>}
           </ul>
-          <p className="plan-note">{summary.changed ? "Start reads back the plan, predicted conflicts and whether pushed commits get rewritten; nothing runs before you clear it." : "Unchanged plan: this is a plain rebase. Reorder or change actions first, or start as is."}</p>
+          <p className="plan-note">{summary.changed ? "Start runs the rebase now. You are asked to confirm first only if it drops commits or rewrites commits that are already pushed." : "Unchanged plan: this is a plain rebase. Reorder or change actions first, or start as is."}</p>
           {blocked && <p className="plan-blocked">{blocked}</p>}
           {busy && <p className="plan-blocked">A {info.state.kind} is in progress. Finish or abort it first.</p>}
           <div className="plan-actions">
             <Button variant="inkSolid" combo="mod+enter" disabled={!!blocked || busy || !ui.items} onClick={start}>
-              Start rebase…
+              Start rebase
             </Button>
           </div>
         </Card>

@@ -152,7 +152,7 @@ export function registerBuiltinActions(): () => void {
       },
       {
         id: "branch.forceDelete",
-        title: "Force-delete branch (drops unmerged commits)…",
+        title: "Force delete branch (drops unmerged commits)…",
         group: "Branch",
         enabled: hasRepo,
         arg: { kind: "pick", prompt: "Force-delete branch", items: async (c) => (await branchItems(c, { remote: false, excludeHead: true })) },
@@ -160,9 +160,16 @@ export function registerBuiltinActions(): () => void {
       },
       {
         id: "stash.push",
-        title: "Stash changes…",
+        title: "Stash changes",
         group: "Stash",
         shortcut: "mod+shift+s",
+        enabled: hasRepo,
+        operation: () => ({ kind: "stashPush", message: null, includeUntracked: true }),
+      },
+      {
+        id: "stash.pushWithMessage",
+        title: "Stash changes with message…",
+        group: "Stash",
         enabled: hasRepo,
         arg: { kind: "text", prompt: "Stash message (optional)", placeholder: "WIP: what you were trying" },
         operation: (_c, m) => ({ kind: "stashPush", message: m?.trim() || null, includeUntracked: true }),
@@ -200,17 +207,17 @@ export function registerBuiltinActions(): () => void {
         run: (c) => refreshRepo(c.repo!, "external"),
       },
       {
-        id: "settings.readback",
-        title: "Toggle read-back for safe operations",
+        id: "settings.confirmBeforeRun",
+        title: "Toggle previewing safe operations before running",
         group: "Settings",
-        keywords: "clearance skip confirm",
+        keywords: "confirm clearance skip preview instant",
         run: async (c) => {
           if (!c.settings) return;
-          const next = { ...c.settings, skipReadback: !c.settings.skipReadback };
+          const next = { ...c.settings, confirmBeforeRun: !c.settings.confirmBeforeRun };
           await api.saveSettings(next);
           useApp.getState().setSettings(next);
           await queryClient.invalidateQueries({ queryKey: ["settings"] });
-          toast(next.skipReadback ? "Safe operations now run without a read-back. Destructive ones still ask." : "Every operation reads back before it runs.");
+          toast(next.confirmBeforeRun ? "Every operation shows a preview before it runs." : "Safe operations now run immediately, with one-click Undo. Destructive ones still ask.");
         },
       },
       { id: "settings.open", title: "Open settings", group: "Settings", shortcut: "mod+,", run: () => useApp.getState().setBay("settings") },

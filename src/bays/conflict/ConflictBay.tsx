@@ -18,7 +18,7 @@ import { step, useNavList } from "../../hooks/useListSelection";
 import { api } from "../../ipc/api";
 import type { ConflictFile, ConflictPick, RepoInfo } from "../../ipc/types";
 import { useApp } from "../../state/app";
-import { cancelClearance, requestClearance, runClearance, runDirect, useClearanceStore } from "../../state/clearance";
+import { requestClearance, runDirect } from "../../state/clearance";
 import { queryClient } from "../../state/query";
 import type { BayProps } from "../registry";
 import { applyPick, hasMarkers, lineTints, markerBlocks, stepStates } from "./model";
@@ -245,27 +245,8 @@ export function ConflictBay({ repo, info }: BayProps) {
 
   const cont = () => {
     if (conflicted.length) return;
-    const { phase, clearance } = useClearanceStore.getState();
-    if (phase === "review" && clearance?.operation.kind === "continue") void runClearance();
-    else void requestClearance({ kind: "continue" });
+    void requestClearance({ kind: "continue" });
   };
-
-  // The one bottom bar shows Continue's read-back (blocked while files remain) for as long as this bay is open.
-  const phase = useClearanceStore((st) => st.phase);
-  const stepKey = info.state.kind === "rebasing" ? info.state.step : 0;
-  useEffect(() => {
-    if (!inProgress) return;
-    const { clearance } = useClearanceStore.getState();
-    if (phase === "idle" || (phase === "review" && clearance?.operation.kind === "continue" && !clearance.blocked !== !conflicted.length))
-      void requestClearance({ kind: "continue" });
-  }, [phase, inProgress, conflicted.length, stepKey]);
-  useEffect(
-    () => () => {
-      const { phase: p, clearance } = useClearanceStore.getState();
-      if (p === "review" && clearance?.operation.kind === "continue") cancelClearance();
-    },
-    [],
-  );
 
   conflictHandle = {
     pick: (p) => void pick(p),
@@ -308,7 +289,7 @@ export function ConflictBay({ repo, info }: BayProps) {
             </Button>
           }
         >
-          When a merge, rebase or cherry-pick stops on a conflict, it opens here: each file side by side with a result you can edit, and Continue reads back what is left before it runs.
+          When a merge, rebase or cherry-pick stops on a conflict, it opens here: each file side by side with a result you can edit, and Continue finishes the sequence once every file is resolved.
         </EmptyState>
       </section>
     );
@@ -329,6 +310,19 @@ export function ConflictBay({ repo, info }: BayProps) {
     >
       <section className="pane conflict-left" aria-label="Operation progress">
         <PaneHeader title={op.title} />
+        <div className="seq-actions">
+          <Button variant="solid" disabled={conflicted.length > 0} title={conflicted.length ? `Resolve ${conflicted.length} more ${conflicted.length === 1 ? "file" : "files"} first` : undefined} onClick={cont}>
+            Continue {op.verb}
+          </Button>
+          {s.kind === "rebasing" && (
+            <Button onClick={() => void requestClearance({ kind: "skip" })} title="Drop the stopped commit and go on">
+              Skip commit
+            </Button>
+          )}
+          <Button variant="danger" onClick={() => void requestClearance({ kind: "abort" })}>
+            Abort {op.verb}
+          </Button>
+        </div>
         <div className="seq-list">
           {s.kind === "rebasing" && seq.isLoading && <Skeleton rows={Math.min(4, s.total)} height={46} label="Loading commits" />}
           {s.kind === "rebasing" &&
@@ -380,7 +374,7 @@ export function ConflictBay({ repo, info }: BayProps) {
 
       <section className="pane conflict-main" aria-label="Resolve">
         {!path ? (
-          <EmptyState title="Every conflict is resolved">Continue below reads back what happens next, then runs it.</EmptyState>
+          <EmptyState title="Every conflict is resolved">Continue to finish the sequence.</EmptyState>
         ) : file.isError ? (
           <ErrorStrip error={file.error} title={`Could not read ${path}`} onRetry={() => void file.refetch()} />
         ) : !server ? (

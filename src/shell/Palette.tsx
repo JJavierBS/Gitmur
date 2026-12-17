@@ -180,16 +180,16 @@ export function Palette() {
   };
 
   const choose = async (row: Row | undefined, wantDirect: boolean) => {
-    const direct = wantDirect && !!useApp.getState().settings?.skipReadback;
+    const confirmFirst = !!useApp.getState().settings?.confirmBeforeRun;
     if (prompt) {
       prompt.resolve(query.trim() || null);
       return;
     }
     if (argFor?.arg?.kind === "text") {
       const value = query.trim();
-      if (!value && argFor.id !== "stash.push") return;
+      if (!value && argFor.id !== "stash.pushWithMessage") return;
       close();
-      await runAction(argFor.id, value, { direct });
+      await runAction(argFor.id, value, { direct: wantDirect });
       return;
     }
     if (!row) return;
@@ -201,8 +201,10 @@ export function Palette() {
     close();
     if (row.operation) {
       recordUse(row.key.split(":")[0]!);
-      if (direct) await requestClearance(row.operation, { direct: true });
-      else if (!confirmPreview()) await requestClearance(row.operation);
+      // Safe operations run on Enter. With "preview safe operations" on, Enter opens the preview
+      // and Ctrl/Cmd+Enter runs it anyway; destructive and blocked operations always open it.
+      if (confirmFirst && !wantDirect && confirmPreview()) return;
+      await requestClearance(row.operation, { direct: wantDirect });
       return;
     }
     await previewClearance(null);
@@ -296,13 +298,14 @@ export function Palette() {
             <Kbd>↑↓</Kbd> choose
           </span>
           <span>
-            <Kbd>Enter</Kbd> {textMode ? "confirm" : "read back below"}
+            <Kbd>Enter</Kbd> {textMode ? "confirm" : settings?.confirmBeforeRun ? "preview" : "run"}
           </span>
-          {!textMode && (
+          {!textMode && settings?.confirmBeforeRun && (
             <span>
-              <Kbd combo="mod+enter" /> run without review {settings?.skipReadback ? "(on)" : "(off by default)"}
+              <Kbd combo="mod+enter" /> run now
             </span>
           )}
+          {!textMode && <span className="pal-note">Destructive operations always ask first</span>}
           <span>
             <Kbd>Esc</Kbd> {argFor && !req?.actionId ? "back" : "close"}
           </span>

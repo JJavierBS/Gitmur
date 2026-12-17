@@ -46,7 +46,7 @@ function JournalRow({ e }: { e: JournalEntry }) {
 
 const RAIL_BRANCHES = 8;
 
-/** Local branches in their line colors: click shows the tip in History, double-click reads back a checkout. */
+/** Local branches in their line colors: click shows the tip in History, double-click checks it out. */
 function RailBranches({ refs }: { refs: RefInfo[] }) {
   const setBay = useApp((s) => s.setBay);
   const locals = refs.filter((r) => r.kind === "local").sort((a, b) => Number(b.isHead) - Number(a.isHead) || (b.lastCommitTime ?? 0) - (a.lastCommitTime ?? 0));

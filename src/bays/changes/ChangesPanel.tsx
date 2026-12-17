@@ -175,7 +175,7 @@ export function ChangesPanel({ repo, info, bay, onOpen }: { repo: string; info: 
                     Stage all <Kbd>A</Kbd>
                   </Chip>
                   <Chip disabled={!total} onClick={() => void runAction("stash.push")}>
-                    Stash…
+                    Stash
                   </Chip>
                 </>
               }
