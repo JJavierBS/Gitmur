@@ -8,9 +8,9 @@
 
 macOS and Linux · GitHub and Bitbucket · no account
 
-[Watch the film](https://cdn.jsdelivr.net/gh/JJavierBS/Gitmur@main/docs/media/gitmur.mp4) · [Install](#install) · [Shortcuts](#keyboard) · [Develop](#develop)
+[Watch it with sound](https://cdn.jsdelivr.net/gh/JJavierBS/Gitmur@main/docs/media/gitmur.mp4) · [Install](#install) · [Shortcuts](#keyboard) · [Develop](#develop)
 
-<a href="https://cdn.jsdelivr.net/gh/JJavierBS/Gitmur@main/docs/media/gitmur.mp4"><img src="docs/media/gitmur.webp" width="100%" alt="Branch lines turn into the commit graph; checking out another branch recolors the window"></a>
+<a href="https://cdn.jsdelivr.net/gh/JJavierBS/Gitmur@main/docs/media/gitmur.mp4"><img src="docs/media/gitmur.webp" width="100%" alt="Film: following a branch, asking an agent about a change, fixing it, committing it, and having the agent change Gitmur"></a>
 
 </div>
 
@@ -60,7 +60,9 @@ builds and passes every check.
 
 Also interactive rebase, cherry-pick, revert, stash, and fetch in the background. Local git works fully offline.
 
-<sub>Screens and film use the built-in demo repository.</sub>
+<sub>Screens and film use the built-in demo repository. Music: "Digital Lemonade" by
+[Kevin MacLeod](https://incompetech.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+shortened.</sub>
 
 ## Install
 
