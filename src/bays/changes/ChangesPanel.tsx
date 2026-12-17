@@ -5,6 +5,7 @@ import { Chip } from "../../components/Chip";
 import { ErrorStrip } from "../../components/ErrorStrip";
 import { Kbd } from "../../components/Kbd";
 import { openContextMenu } from "../../components/Menu";
+import { FilePath } from "../../components/FilePath";
 import { PaneHeader } from "../../components/Pane";
 import { Skeleton } from "../../components/Skeleton";
 import { Strip } from "../../components/Strip";
@@ -62,7 +63,7 @@ function FileList({ files, source, label, onOpen }: { files: FileChange[]; sourc
             }}
           >
             <span className="mono st">{STATUS_LETTER[f.status]}</span>
-            <span className="mono ell" title={f.path}>{f.path}</span>
+            <FilePath path={f.path} />
             <Counts f={f} />
           </Strip>
         );
@@ -145,7 +146,7 @@ export function ChangesPanel({ repo, info, bay, onOpen }: { repo: string; info: 
                 }}
               >
                 <i className="unsaved-dot" aria-hidden />
-                <span className="mono ell" title={p}>{p}</span>
+                <FilePath path={p} />
                 <span className="m">not saved</span>
               </Strip>
             ))}
@@ -157,7 +158,7 @@ export function ChangesPanel({ repo, info, bay, onOpen }: { repo: string; info: 
             {conflicted.map((f) => (
               <Strip key={f.path} surface="fail" holder="var(--alert)" className="grid-file" onClick={() => setBay("conflict")}>
                 <span className="mono st bad">U</span>
-                <span className="mono ell">{f.path}</span>
+                <FilePath path={f.path} />
                 <span className="m">conflict</span>
               </Strip>
             ))}

@@ -3,6 +3,7 @@ import { askAgent } from "../../actions/askAgent";
 import { Button } from "../../components/Button";
 import { DiffViewer } from "../../components/DiffViewer";
 import { FileEditor } from "../../components/FileEditor";
+import { FilePath } from "../../components/FilePath";
 import { PaneHeader } from "../../components/Pane";
 import { useCommitFileDiff } from "../../hooks/data";
 import { draftKey, useEditor } from "../../state/editor";
@@ -19,9 +20,7 @@ export function CommitDiff({ repo, oid, path, back }: { repo: string; oid: strin
     <>
       <PaneHeader
         title={
-          <span className="mono-title" title={path}>
-            {path}
-          </span>
+          <FilePath path={path} />
         }
         tools={
           <>

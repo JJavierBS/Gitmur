@@ -7,6 +7,7 @@ import { draftKey, useEditor } from "../state/editor";
 import { errorKind, errorMessage, queryClient, refreshRepo } from "../state/query";
 import { Button } from "./Button";
 import { ErrorStrip } from "./ErrorStrip";
+import { FilePath } from "./FilePath";
 import { PaneHeader } from "./Pane";
 import { Skeleton } from "./Skeleton";
 
@@ -96,10 +97,10 @@ export function FileEditor({ repo, path, source, line }: { repo: string; path: s
     <>
       <PaneHeader
         title={
-          <span className="mono-title" title={path}>
-            {path}
+          <span className="title-row">
+            <FilePath path={path} />
             <span className="editor-state" aria-live="polite">
-              {dirty ? " · unsaved" : savedOnce ? " · saved" : " · editing"}
+              {dirty ? "unsaved" : savedOnce ? "saved" : "editing"}
             </span>
           </span>
         }

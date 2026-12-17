@@ -30,7 +30,7 @@ export default function AgentTerminal({ repo, prompt, visible, onEnd }: { repo: 
   ended.current = onEnd;
 
   useEffect(() => {
-    const t = new Terminal({ fontFamily: token("--mono"), fontSize: 14, lineHeight: 1.2, cursorBlink: true, scrollback: 5000, theme: theme(), macOptionIsMeta: true });
+    const t = new Terminal({ fontFamily: token("--mono"), fontSize: 15, lineHeight: 1.2, cursorBlink: true, scrollback: 5000, theme: theme(), macOptionIsMeta: true });
     const f = new FitAddon();
     t.loadAddon(f);
     t.open(host.current!);

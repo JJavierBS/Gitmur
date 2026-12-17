@@ -7,6 +7,7 @@ import { EmptyState } from "../../components/EmptyState";
 import { ErrorStrip } from "../../components/ErrorStrip";
 import { Icon } from "../../components/Icon";
 import { Kbd } from "../../components/Kbd";
+import { FilePath } from "../../components/FilePath";
 import { PaneHeader } from "../../components/Pane";
 import { Skeleton } from "../../components/Skeleton";
 import { useAccounts, useBranchColors, keys } from "../../hooks/data";
@@ -312,7 +313,7 @@ export function PrReview({ repo, pr: open }: BayProps & { pr: OpenPr }) {
                   }}
                   title={f.path}
                 >
-                  <span className="mono ell">{f.path}</span>
+                  <FilePath path={f.path} />
                   <span className="mono m">
                     {f.status === "added" ? "new · " : f.status === "deleted" ? "deleted · " : ""}+{add} −{del}
                     {count ? ` · ${count} thread${count === 1 ? "" : "s"}` : ""}

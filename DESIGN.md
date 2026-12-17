@@ -182,7 +182,7 @@ Motion explains the same idea. The color sweeps out from the branch pill on chec
 - Drawn lines with elbows and nodes carry the structure of lists.
 - Capsules for pills, controls and selection; generously rounded panels.
 - One light surface, reserved for a write that needs your decision.
-- System type throughout, with monospace for code, hashes and paths.
+- Onest throughout, with JetBrains Mono for code only. File names use the interface face.
 
 ## Colors
 
@@ -232,27 +232,29 @@ State colors.
 **Character:** The app speaks in the desktop's own voice, at compact sizes with clear weight steps. Color and line carry the personality. Numerals are tabular everywhere, so counts and ages line up.
 
 ### Hierarchy
-- **Headline** (700, 20px, 1.3): the heading of a flooded card and of an empty state. A plain card heading drops to 18px; a sheet heading rises to 22px.
-- **Title** (700, 17px): the name of a view or pane, and the operation in the clearance panel. A secondary pane heading drops to 15px.
-- **Row** (400, 15.5px): commit messages, issues and rail views. It goes to weight 600 or 700 when the row is selected or current.
-- **Body** (400, 15px, 1.55): commit bodies, comments, descriptions. Explanatory copy stays within 46ch to 62ch.
-- **Control** (500, 14px): buttons and secondary row text.
-- **Label** (600, 13.5px): rail group labels and field captions, in sentence case. Metadata uses the same size at weight 400.
-- **Pill** (700, 13px): ref pills, badges and state tags. Key caps go to 12.5px.
-- **Code** (400, 14px on a 22px line): diffs and conflict panes.
+- **Headline** (700, 21.5px): the heading of a flooded card and of an empty state. A plain card heading is 19.5px.
+- **Title** (700, 18px): the name of a view or pane; 19px for the name of an open file.
+- **Row** (400, 16.5px): commit messages, issues and file names. File names are 550 with the folder after them at 14px.
+- **Body** (400, 16px, 1.55): commit bodies, comments, descriptions.
+- **Control** (500, 15px): buttons and secondary row text.
+- **Label** (600, 14.5px): rail group labels and field captions, in sentence case.
+- **Pill** (700, 14px): ref pills, badges and state tags.
+- **Code** (400, 15px on a 24px line): diffs and the editor, without ligatures.
+
+The interface face is Onest and the code face is JetBrains Mono, both self-hosted, Latin only.
 
 ### Named Rules
 **The Once Rule.** A fact appears in one place. Hashes live in tooltips, menus and copy actions, not in rows. Counts sit on the control that acts on them (3 on Push, not beside it). Zero, "in sync" and empty values show nothing. Lists have no column headings when their contents explain themselves.
 
-**The Mono Means Machine Rule.** Monospace is for text git or a compiler would read: code, hashes, paths, hunk headers, and fields that take such values. People, dates, statuses, counts and prose use the UI face.
+**The Mono Means Machine Rule.** Monospace is for text a compiler or a shell would read: code, hunk headers, commands, and fields that take such values. File names use the interface face. People, dates, statuses, counts and prose use the UI face.
 
 ## Layout
 
-The window is three rows: a 54px top bar, the working area, and the clearance panel, which takes space only while something waits. An agent terminal can open under the view. The working area is a 236px rail plus one view. History, issues and pull request review add a dock on the right (29vw, held between 330px and 460px); branches and rebase use a 380px dock; changes and stash put a 440px or 400px list to the left of the diff.
+The window is three rows: a 54px top bar, the working area, and the clearance panel, which takes space only while something waits. An agent terminal can open under the view. The working area is a 256px rail plus one view. History, issues and pull request review add a dock on the right (30vw, held between 340px and 500px); branches and rebase use a 380px dock; changes and stash put a 440px or 400px list to the left of the diff.
 
 History is the home view. Uncommitted work is pinned above the graph as the next point of the current branch, a hollow node on a dashed line; selecting it turns the dock into the staging and commit panel. Selecting a file in the dock, committed or not, opens its diff in place of the graph, and Esc brings the graph back.
 
-Columns are separated by ground and space. There are no divider lines between panes. Panes start 14px from the top, rows sit 4px apart, controls 6px apart, and a new section begins 16px to 18px below the last one. Rows are dense and fixed in height: 34px in history, 42px in branches, 44px in a rebase plan, 38px in issues, 34px for files.
+Columns are separated by ground and space. There are no divider lines between panes. Panes start 14px from the top, rows sit 4px apart, controls 6px apart, and a new section begins 16px to 18px below the last one. Rows are dense and fixed in height: 38px in history, 46px in branches, 48px in a rebase plan, 44px in issues, 42px for files.
 
 The history graph is a wide column, not a gutter: lanes are 22px apart, and the column runs from 132px to 396px, capped at 36% of the pane.
 

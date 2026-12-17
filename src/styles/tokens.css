@@ -62,8 +62,8 @@
   --lane-10: #c9adfd;
   --lane-11: #72fed7;
 
-  --font: system-ui, -apple-system, "Ubuntu", "Cantarell", "Segoe UI", "DejaVu Sans", sans-serif;
-  --mono: ui-monospace, "SF Mono", Menlo, "Ubuntu Mono", "DejaVu Sans Mono", monospace;
+  --font: "Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, "DejaVu Sans Mono", monospace;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --t: 180ms;
 
@@ -72,9 +72,7 @@
   --r-l: 16px;
   --r-full: 999px;
 
-  --row: 34px;
-  --gap: 2px;
-  --rail-w: 236px;
-  --dock-w: clamp(330px, 29vw, 460px);
+  --rail-w: 256px;
+  --dock-w: clamp(340px, 30vw, 500px);
   color-scheme: dark;
 }

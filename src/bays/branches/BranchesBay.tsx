@@ -231,7 +231,7 @@ export function BranchesBay({ repo, info }: BayProps) {
                     {r.kind === "tag" ? (
                       <span />
                     ) : (
-                      <LineGutter height={42} lane={r.color} trunkLane={0} trunk={rows.some(([x]) => x.color === 0) ? trunkPart(at, rows.length) : "none"} fork={r.color !== 0} here={r.isHead} />
+                      <LineGutter height={46} lane={r.color} trunkLane={0} trunk={rows.some(([x]) => x.color === 0) ? trunkPart(at, rows.length) : "none"} fork={r.color !== 0} here={r.isHead} />
                     )}
                     <span className="ell branch-name">
                       {r.kind === "tag" && <Icon name="tag" size={12} />} {r.short}

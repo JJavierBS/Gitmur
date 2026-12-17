@@ -183,7 +183,7 @@ export function RebaseBay({ repo, info }: BayProps) {
             }}
           >
             <div className="line-row landing" aria-hidden>
-              <LineGutter height={44} lane={ontoLane} trunkLane={lane} trunk="start" fork={false} />
+              <LineGutter height={48} lane={ontoLane} trunkLane={lane} trunk="start" fork={false} />
               <span className="ell">
                 Lands on <b>{onto}</b>
               </span>
@@ -212,7 +212,7 @@ export function RebaseBay({ repo, info }: BayProps) {
                   onDragEnd={() => setDrag(null)}
                   onClick={() => ui.set({ selected: i })}
                 >
-                  <LineGutter height={44} lane={lane} trunkLane={lane} trunk={i === items.length - 1 ? "end" : "through"} fork={false} hollow={t.action !== "pick"} />
+                  <LineGutter height={48} lane={lane} trunkLane={lane} trunk={i === items.length - 1 ? "end" : "through"} fork={false} hollow={t.action !== "pick"} />
                   <span className="grip" aria-hidden title="Drag to reorder" />
                   <span className="todo-actions" role="group" aria-label={`Action for ${short(t.oid)}`}>
                     {ACTIONS.map((a) => (

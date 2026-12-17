@@ -4,6 +4,7 @@ import { Button } from "../../components/Button";
 import { Chip, ChipGroup } from "../../components/Chip";
 import { DiffViewer, type LineSelectionApi } from "../../components/DiffViewer";
 import { FileEditor } from "../../components/FileEditor";
+import { FilePath } from "../../components/FilePath";
 import { PaneHeader } from "../../components/Pane";
 import { useWorkingDiff } from "../../hooks/data";
 import { useNavList } from "../../hooks/useListSelection";
@@ -57,9 +58,9 @@ export function WorkingDiff({ repo, bay, tools }: { repo: string; bay: string; t
     <>
       <PaneHeader
         title={
-          <span className="mono-title">
-            {s.path}
-            {s.source === "staged" && " · staged"}
+          <span className="title-row">
+            <FilePath path={s.path ?? ""} />
+            {s.source === "staged" && <span className="editor-state">staged</span>}
           </span>
         }
         tools={

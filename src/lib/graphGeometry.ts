@@ -10,7 +10,7 @@ export interface GraphGeometry {
   laneWidth: number;
 }
 
-export const DEFAULT_GEOMETRY: GraphGeometry = { rowHeight: 34, originX: 22, laneWidth: 22 };
+export const DEFAULT_GEOMETRY: GraphGeometry = { rowHeight: 38, originX: 22, laneWidth: 23 };
 
 export function laneX(lane: number, g: GraphGeometry): number {
   return g.originX + lane * g.laneWidth;

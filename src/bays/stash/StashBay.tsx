@@ -8,6 +8,7 @@ import { EmptyState } from "../../components/EmptyState";
 import { ErrorStrip } from "../../components/ErrorStrip";
 import { Kbd } from "../../components/Kbd";
 import { openContextMenu } from "../../components/Menu";
+import { FilePath } from "../../components/FilePath";
 import { PaneHeader } from "../../components/Pane";
 import { Skeleton } from "../../components/Skeleton";
 import { Strip } from "../../components/Strip";
@@ -130,7 +131,7 @@ export function StashBay({ repo }: BayProps) {
               {files.map((f) => (
                 <Strip key={f.path} role="option" aria-selected={f.path === curFile} selected={f.path === curFile} className="grid-file" onClick={() => set({ file: f.path })}>
                   <span className="mono st">{STATUS_LETTER[f.status]}</span>
-                  <span className="mono ell">{f.path}</span>
+                  <FilePath path={f.path} />
                   <Counts f={f} />
                 </Strip>
               ))}
@@ -142,7 +143,7 @@ export function StashBay({ repo }: BayProps) {
         {cur && curFile ? (
           <>
             <PaneHeader
-              title={<span className="mono-title">{curFile}</span>}
+              title={<FilePath path={curFile} />}
               tools={
                 <>
                   <Button size="sm" keyLabel="A" onClick={() => void stashOps.apply(cur.index)}>Apply</Button>

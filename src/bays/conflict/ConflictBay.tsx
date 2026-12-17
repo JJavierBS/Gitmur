@@ -7,6 +7,7 @@ import { EmptyState } from "../../components/EmptyState";
 import { ErrorStrip } from "../../components/ErrorStrip";
 import { Icon } from "../../components/Icon";
 import { Kbd } from "../../components/Kbd";
+import { FilePath } from "../../components/FilePath";
 import { PaneHeader } from "../../components/Pane";
 import { Skeleton } from "../../components/Skeleton";
 import { Strip } from "../../components/Strip";
@@ -49,7 +50,7 @@ const PICKS: { pick: ConflictPick; key: string; label: string }[] = [
   { pick: "bothOursFirst", key: "3", label: "Both, ours first" },
   { pick: "bothTheirsFirst", key: "4", label: "Both, theirs first" },
 ];
-const LINE_H = 20;
+const LINE_H = 22;
 const short = (oid: string | null | undefined) => (oid ? oid.slice(0, 7) : "");
 
 function useSequenceCommits(repo: string, info: RepoInfo) {
@@ -362,14 +363,14 @@ export function ConflictBay({ repo, info }: BayProps) {
               <span className="st good">
                 <Icon name="check" size={13} />
               </span>
-              <span className="ell">{p}</span>
+              <FilePath path={p} />
               <span />
             </Strip>
           ))}
           {conflicted.map((p, i) => (
             <Strip key={p} id={`cf-${p}`} role="option" aria-selected={p === path} surface="fail" holder="var(--alert)" selected={p === path} className="grid-file cf-file" onClick={() => openFile(p)}>
               <span className="st bad">{i + 1}</span>
-              <span className="ell">{p}</span>
+              <FilePath path={p} />
               <span />
             </Strip>
           ))}

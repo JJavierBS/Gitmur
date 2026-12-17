@@ -5,6 +5,7 @@ import { EmptyState } from "../../components/EmptyState";
 import { ErrorStrip } from "../../components/ErrorStrip";
 import { Icon } from "../../components/Icon";
 import { openContextMenu } from "../../components/Menu";
+import { FilePath } from "../../components/FilePath";
 import { PaneHeader } from "../../components/Pane";
 import { Skeleton, SkeletonLine } from "../../components/Skeleton";
 import { Strip } from "../../components/Strip";
@@ -118,7 +119,7 @@ export function CommitDock({ repo, lane }: { repo: string; lane: number }) {
             }}
           >
             <span className="mono st">{STATUS_LETTER[f.status]}</span>
-            <span className="mono ell" title={f.path}>{f.oldPath ? `${f.oldPath} → ${f.path}` : f.path}</span>
+            <FilePath path={f.path} from={f.oldPath} />
             <Counts f={f} />
           </Strip>
         ))}

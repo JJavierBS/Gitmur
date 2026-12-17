@@ -44,7 +44,7 @@ export const PrStrip = forwardRef<
         </span>
         <ForgeBadge forge={pr.forge} />
       </div>
-      <div className="pr-branch mono m">
+      <div className="pr-branch m">
         <span className="ell">
           {pr.sourceBranch} → {pr.targetBranch}
         </span>
