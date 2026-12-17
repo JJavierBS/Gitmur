@@ -1,4 +1,5 @@
 import { RAIL_SLOTS, useBays, type BayDef } from "../bays/registry";
+import { useCustomization } from "../hooks/customization";
 import { Icon } from "../components/Icon";
 import { useAccounts, useJournal, useRefs, useStashes, useStatus } from "../hooks/data";
 import type { JournalEntry, RefInfo } from "../ipc/types";
@@ -82,6 +83,21 @@ function RailBranches({ refs }: { refs: RefInfo[] }) {
   );
 }
 
+const NOTICE = { editing: "Gitmur is being changed", building: "Building your Gitmur", failed: "Your Gitmur did not build", ready: "Your Gitmur is ready" };
+
+/** A change to the app itself that is under way, from any view. */
+function ChangeNotice() {
+  const change = useCustomization().data?.change;
+  const setBay = useApp((s) => s.setBay);
+  if (!change) return null;
+  return (
+    <button className={`change-notice ${change.phase}`} onClick={() => setBay("settings")} title={change.title}>
+      {change.phase === "building" ? <span className="spinner" aria-hidden /> : <i aria-hidden />}
+      {NOTICE[change.phase]}
+    </button>
+  );
+}
+
 export function Rail({ repo }: { repo: string }) {
   const bay = useApp((s) => s.bay);
   const setBay = useApp((s) => s.setBay);
@@ -116,6 +132,7 @@ export function Rail({ repo }: { repo: string }) {
         {journal.data?.slice(0, 4).map((e) => <JournalRow key={e.id} e={e} />)}
         {journal.data && !journal.data.length && <li className="rail-note">Operations you run appear here, each one undoable.</li>}
       </ul>
+      <ChangeNotice />
       <div className="acct">
         {accounts.data?.map((a) => (
           <div key={a.kind}>

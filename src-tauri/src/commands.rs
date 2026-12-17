@@ -11,7 +11,9 @@ use gitmur_git::{commit as git_commit, diff as git_diff, stash as git_stash, sta
 use gitmur_model::model::*;
 use tauri::ipc::{Channel, InvokeResponseBody};
 
+use crate::customize::Customization;
 use crate::terminal::Output;
+use crate::window::open_terminal;
 use gitmur_model::{Error, Result};
 
 use crate::forge_ctx;
@@ -515,8 +517,92 @@ pub fn launch_path(args: impl Iterator<Item = String>, cwd: &Path) -> Option<Str
     Some(path.canonicalize().unwrap_or(path).to_string_lossy().into_owned())
 }
 
+/// The window finished loading.
+#[tauri::command]
+pub fn app_ready(app: AppHandle, state: St<'_>) {
+    if crate::customize::launch::is_smoke() {
+        app.exit(0);
+    } else {
+        crate::customize::launch::started(state.customize.root());
+    }
+}
+
+#[tauri::command]
+pub async fn customization(state: St<'_>) -> Result<Customization> {
+    let s = state.inner().clone();
+    blocking(move || Ok(s.customize.state())).await
+}
+
+#[tauri::command]
+pub async fn set_gitmur_source(state: St<'_>, path: String) -> Result<Customization> {
+    let s = state.inner().clone();
+    blocking(move || s.customize.set_source(Path::new(&path)).map(|()| s.customize.state())).await
+}
+
+/// Opens the agent on the copy of the source, in a terminal that does not depend on this window.
+#[tauri::command]
+pub async fn start_gitmur_change(state: St<'_>, request: String, command: String) -> Result<Customization> {
+    let s = state.inner().clone();
+    blocking(move || {
+        let prompt = s.customize.prepare(&request)?;
+        let opened = crate::agent::fresh_command_line(&command, &prompt).and_then(|line| open_terminal(&s.customize.agent_script(&line)?));
+        if let Err(e) = opened {
+            let _ = s.customize.discard();
+            return Err(e);
+        }
+        Ok(s.customize.state())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn fix_gitmur_change(state: St<'_>, command: String) -> Result<Customization> {
+    let s = state.inner().clone();
+    blocking(move || {
+        let line = crate::agent::fresh_command_line(&command, &s.customize.failure_prompt()?)?;
+        open_terminal(&s.customize.agent_script(&line)?)?;
+        Ok(s.customize.state())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn build_gitmur_change(state: St<'_>) -> Result<Customization> {
+    let s = state.inner().clone();
+    blocking(move || s.customize.build().map(|()| s.customize.state())).await
+}
+
+#[tauri::command]
+pub async fn discard_gitmur_change(state: St<'_>) -> Result<Customization> {
+    let s = state.inner().clone();
+    blocking(move || s.customize.discard().map(|()| s.customize.state())).await
+}
+
+/// Restarts into a version, or into the original build when `id` is null.
+#[tauri::command]
+pub async fn use_gitmur_version(app: AppHandle, state: St<'_>, id: Option<String>, repo: Option<String>) -> Result<()> {
+    let s = state.inner().clone();
+    blocking(move || {
+        let base = crate::customize::launch::base_exe();
+        let program = s.customize.choose(id.as_deref())?;
+        let mut cmd = std::process::Command::new(program);
+        cmd.args(repo).env_remove(crate::customize::launch::BASE);
+        if let (Some(_), Some(base)) = (id, base) {
+            cmd.env(crate::customize::launch::BASE, base);
+        }
+        cmd.spawn()?;
+        Ok(())
+    })
+    .await?;
+    app.exit(0);
+    Ok(())
+}
+
 #[tauri::command]
 pub fn launch_repo() -> Option<String> {
+    if crate::customize::launch::is_smoke() {
+        return None;
+    }
     launch_path(std::env::args(), &std::env::current_dir().ok()?)
 }
 

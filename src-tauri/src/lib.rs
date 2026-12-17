@@ -2,12 +2,14 @@
 
 mod agent;
 mod commands;
+mod customize;
 mod forge_ctx;
 mod menu;
 mod merge;
 mod state;
 mod terminal;
 mod watcher;
+mod window;
 
 use tauri::{Emitter, Manager};
 
@@ -43,11 +45,16 @@ pub fn run() {
         unsafe { std::env::set_var("PATH", path) };
     }
 
+    let smoke = customize::launch::is_smoke();
+    let custom_root = customize::Customize::default_root().unwrap_or_else(|| std::env::temp_dir().join("gitmur-custom"));
+    customize::launch::hand_over(&custom_root);
+
     if let Some(data) = directories::BaseDirs::new().map(|d| d.data_local_dir().to_path_buf()) {
         adopt_former_webview(&data.join("dev.visor.app"), &data.join("dev.gitmur.app"));
     }
 
-    let store = match gitmur_forge::Store::open_default() {
+    let opened = if smoke { gitmur_forge::Store::open_in_memory() } else { gitmur_forge::Store::open_default() };
+    let store = match opened {
         Ok(s) => std::sync::Arc::new(s),
         Err(e) => {
             eprintln!("gitmur: cannot open the local store: {e}");
@@ -58,8 +65,18 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
-        .manage(state::AppState::new(store))
-        .setup(|app| {
+        .manage(state::AppState::new(store, customize::Customize::new(custom_root)))
+        .setup(move |app| {
+            if smoke {
+                // Long enough for a cold start on a busy machine that has just been compiling.
+                std::thread::spawn(|| {
+                    std::thread::sleep(std::time::Duration::from_secs(60));
+                    eprintln!("gitmur: the window did not load in time");
+                    std::process::exit(1);
+                });
+            } else if let Some(w) = app.get_webview_window("main") {
+                w.show()?;
+            }
             let state = app.state::<state::AppState>();
             let recents = state.store.recent_repos().unwrap_or_default();
             app.set_menu(menu::build(app.handle(), &recents)?)?;
@@ -85,6 +102,14 @@ pub fn run() {
             commands::commit_file_diff,
             commands::working_status,
             commands::working_diff,
+            commands::app_ready,
+            commands::customization,
+            commands::set_gitmur_source,
+            commands::start_gitmur_change,
+            commands::fix_gitmur_change,
+            commands::build_gitmur_change,
+            commands::discard_gitmur_change,
+            commands::use_gitmur_version,
             commands::ask_agent,
             commands::terminal_write,
             commands::terminal_resize,

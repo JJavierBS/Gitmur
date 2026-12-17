@@ -50,6 +50,7 @@ function useBoot(): boolean {
         : (launched ?? params.get("repo") ?? lastRepo() ?? (isTauri ? null : DEMO_REPO));
       if (wanted) await openRepository(wanted);
       setBooting(false);
+      void api.appReady().catch(() => undefined);
       if (!isTauri) runDevScenario(params);
     })();
   }, []);

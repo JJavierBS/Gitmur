@@ -73,6 +73,18 @@ answer in a copy of their latest conversation in the repository, so the one you 
 alone. Gitmur only starts the command: it does not handle sign-in or
 read conversations. Not affiliated with any of them.
 
+## Changing Gitmur itself
+
+Settings has a box to describe what you want different. Your agent opens in its own terminal on a separate
+copy of the source, so neither the app you are running nor your checkout is touched. When it finishes you
+can look at the changes as in any other repository and press Build: Gitmur commits them in that copy, runs
+every check, compiles, and starts the result once without a window. Only then can you restart into it.
+
+Earlier versions and the original stay available. A version that fails to open twice is dropped on its
+own, and a build you compile later takes precedence over your versions. Your changes live on the
+`gitmur/mine` branch of your clone. This needs the source, Rust, Node and pnpm on the machine, and about
+5 GB for the build.
+
 ## Accounts
 
 No sign-in. Add a GitHub token or a Bitbucket API token (with your Atlassian email) in Settings,

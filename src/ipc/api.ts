@@ -108,7 +108,17 @@ export const api = {
   setIssueState: (repo: string, forge: T.ForgeKind, number: number, state: T.IssueState) =>
     call<void>("set_issue_state", { repo, forge, number, state }),
 
+  // changing the app itself
+  customization: () => call<T.Customization>("customization"),
+  setGitmurSource: (path: string) => call<T.Customization>("set_gitmur_source", { path }),
+  startGitmurChange: (request: string, command: string) => call<T.Customization>("start_gitmur_change", { request, command }),
+  fixGitmurChange: (command: string) => call<T.Customization>("fix_gitmur_change", { command }),
+  buildGitmurChange: () => call<T.Customization>("build_gitmur_change"),
+  discardGitmurChange: () => call<T.Customization>("discard_gitmur_change"),
+  useGitmurVersion: (id: string | null, repo: string | null) => call<void>("use_gitmur_version", { id, repo }),
+
   // app
+  appReady: () => call<void>("app_ready"),
   terminalWrite: (id: number, data: string) => call<void>("terminal_write", { id, data }),
   terminalResize: (id: number, cols: number, rows: number) => call<void>("terminal_resize", { id, cols, rows }),
   terminalClose: (id: number) => call<void>("terminal_close", { id }),

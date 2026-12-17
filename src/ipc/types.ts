@@ -465,6 +465,34 @@ export interface Settings {
   agentCommand: string;
 }
 
+/** A change to Gitmur itself that the user's agent is making. */
+export interface GitmurChange {
+  title: string;
+  /** Folder the agent works in; a repository like any other. */
+  path: string;
+  phase: "editing" | "building" | "failed" | "ready";
+  step: string;
+  log: string;
+  /** Version the build produced, once ready. */
+  version: string | null;
+}
+
+export interface GitmurVersion {
+  id: string;
+  title: string;
+  time: number;
+}
+
+export interface Customization {
+  /** Source checkout the changes start from; null when this machine does not have one. */
+  source: string | null;
+  change: GitmurChange | null;
+  /** Newest first. */
+  versions: GitmurVersion[];
+  /** Version running now; null for the original build. */
+  running: string | null;
+}
+
 export interface RepoChanged {
   path: string;
   refs: boolean;

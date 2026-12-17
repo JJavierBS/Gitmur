@@ -21,6 +21,7 @@
         "minHeight": 640,
         "backgroundColor": "#1D1824",
         "resizable": true,
+        "visible": false,
         "center": true
       }
     ],

@@ -40,3 +40,17 @@
 .agent-picker { display: grid; gap: 12px; border: 0; min-width: 0; }
 .agent-picker legend { margin-bottom: 2px; }
 .agent-option { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; font-size: 16px; cursor: pointer; }
+
+.customize { gap: 14px; margin-bottom: 18px; }
+.customize h3, .customize h4 { font-size: 16px; }
+.customize-ask { display: grid; gap: 10px; justify-items: end; }
+.customize-ask textarea { width: 100%; resize: vertical; padding: 11px 14px; border: 0; border-radius: 14px; background: var(--well); box-shadow: inset 0 0 0 1.5px var(--edge); color: var(--ink); line-height: 1.5; }
+.customize-ask textarea::placeholder { color: var(--mute); }
+.customize-ask textarea:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--live); }
+.customize-row { display: flex; align-items: center; gap: 14px; justify-content: space-between; }
+.customize-change { display: grid; gap: 12px; }
+.customize-change .set-actions { flex-wrap: wrap; }
+.customize-change summary { cursor: pointer; font-size: 14.5px; color: var(--soft); }
+.customize-change pre { max-height: 220px; overflow: auto; margin-top: 8px; padding: 10px 14px; border-radius: var(--r-m); background: var(--well); font: 13.5px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.customize-versions { display: grid; gap: 6px; }
+.customize-versions li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; min-height: 36px; font-size: 15px; }

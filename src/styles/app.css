@@ -120,6 +120,13 @@ svg.icon { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: 
 .jr .c { font-size: 14px; color: var(--faint); padding-left: 6px; }
 .jr.undone span:nth-child(2) { text-decoration: line-through; }
 .rail-note { color: var(--mute); font-size: 15px; padding: 4px 12px 8px; }
+.change-notice { display: flex; align-items: center; gap: 10px; margin: auto 4px 0; padding: 9px 13px; border-radius: 14px; background: var(--surface); color: var(--text); font-size: 14.5px; font-weight: 600; }
+.change-notice:hover { background: var(--raised); }
+.change-notice i { width: 10px; height: 10px; border-radius: 50%; background: var(--live); flex: none; }
+.change-notice.failed i { background: var(--alert-solid); }
+.change-notice.ready { background: var(--live); color: var(--on-color); }
+.change-notice.ready i { background: var(--on-color); }
+.change-notice + .acct { margin-top: 0; }
 .acct { margin-top: auto; font-size: 14.5px; color: var(--mute); padding: 14px 12px 0; line-height: 1.8; }
 .acct b { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; }
 .acct b.ok { background: var(--good); }

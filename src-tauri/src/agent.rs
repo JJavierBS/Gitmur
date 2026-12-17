@@ -69,8 +69,13 @@ fn has_conversation(dir: &Path) -> bool {
     std::fs::read_dir(dir).into_iter().flatten().flatten().any(|e| e.path().extension().is_some_and(|x| x == "jsonl"))
 }
 
-fn quoted(word: &str) -> String {
+pub fn quoted(word: &str) -> String {
     format!("'{}'", word.replace('\'', r"'\''"))
+}
+
+/// The same for a question that starts a conversation of its own.
+pub fn fresh_command_line(command: &str, prompt: &str) -> Result<String> {
+    Ok(arguments(command, prompt)?.iter().map(|a| quoted(a)).collect::<Vec<_>>().join(" "))
 }
 
 /// The command for the user's login shell, which knows where their agent is installed.

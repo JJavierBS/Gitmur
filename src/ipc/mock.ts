@@ -83,6 +83,9 @@ const FORGE_COMMANDS = new Set([
   "submit_review", "pr_comment", "list_issues", "issue_detail", "issue_comment", "set_issue_state",
 ]);
 
+let customChange: T.GitmurChange | null = null;
+const custom = (): T.Customization => ({ source: `${DEMO_HOME}/Gitmur`, change: customChange, versions: [{ id: "1", title: "Thinner graph lines", time: now() - 2 * 86400 }], running: "1" });
+
 const terminals = new Map<number, (typed: string) => void>();
 
 /** A stand-in that echoes what you type: the browser cannot run an agent. */
@@ -151,6 +154,30 @@ async function dispatch(cmd: string, a: Record<string, unknown>): Promise<unknow
       return undefined;
     case "terminal_close":
       return void terminals.delete(Number(a.id));
+    case "app_ready":
+      return undefined;
+    case "customization":
+      return custom();
+    case "set_gitmur_source":
+      return custom();
+    case "start_gitmur_change":
+      customChange = { title: String(a.request).split("\n")[0]!.slice(0, 72), path: `${DEMO_HOME}/tauri-git-client`, phase: "editing", step: "", log: "", version: null };
+      return custom();
+    case "fix_gitmur_change":
+      if (customChange) customChange = { ...customChange, phase: "editing", log: "" };
+      return custom();
+    case "build_gitmur_change":
+      if (customChange) {
+        const building = { ...customChange, phase: "building" as const, step: "Checking the interface", log: "== Installing packages\nDone in 1.2s\n\n== Checking the interface\n Tests  90 passed (90)\n" };
+        customChange = building;
+        setTimeout(() => customChange === building && (customChange = { ...building, phase: "ready", log: "", version: "demo" }), 5000);
+      }
+      return custom();
+    case "discard_gitmur_change":
+      customChange = null;
+      return custom();
+    case "use_gitmur_version":
+      throw { kind: "invalid", message: "the browser demo cannot restart" };
     case "open_file":
       return repoOf(a).openFile(String(a.path), a.source as T.DiffSource);
     case "save_file":

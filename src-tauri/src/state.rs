@@ -8,6 +8,7 @@ use gitmur_git::{GraphEngine, Repo};
 use gitmur_model::{Error, Result};
 use gitmur_ops::Ops;
 
+use crate::customize::Customize;
 use crate::merge::PendingMerges;
 use crate::terminal::Terminals;
 use crate::watcher::Watcher;
@@ -19,6 +20,7 @@ pub struct Inner {
     pub forges: Forges,
     pub merges: PendingMerges,
     pub terminals: Terminals,
+    pub customize: Customize,
     repos: Mutex<HashMap<String, Repo>>,
     watchers: Mutex<HashMap<String, Watcher>>,
 }
@@ -39,7 +41,7 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 }
 
 impl AppState {
-    pub fn new(store: Arc<Store>) -> Self {
+    pub fn new(store: Arc<Store>, customize: Customize) -> Self {
         Self(Arc::new(Inner {
             graph: Arc::new(GraphEngine::new()),
             ops: Ops::new(),
@@ -47,6 +49,7 @@ impl AppState {
             store,
             merges: PendingMerges::default(),
             terminals: Terminals::default(),
+            customize,
             repos: Mutex::new(HashMap::new()),
             watchers: Mutex::new(HashMap::new()),
         }))

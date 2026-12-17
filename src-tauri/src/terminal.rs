@@ -73,6 +73,7 @@ impl Terminals {
         cmd.env("COLORTERM", "truecolor");
         // When the app itself was started from an agent, its terminals are not part of that session.
         cmd.env_remove("CLAUDECODE");
+        cmd.env_remove(crate::customize::launch::BASE);
 
         let pair = native_pty_system().openpty(size(cols, rows)).map_err(failed)?;
         let mut child = pair.slave.spawn_command(cmd).map_err(failed)?;

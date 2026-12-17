@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { CustomizeCard } from "./CustomizeCard";
 import { AgentPicker } from "./AgentPicker";
 import { Button } from "../../components/Button";
 import { Card } from "../../components/Dock";
@@ -236,6 +237,7 @@ export function SettingsBay(_props: BayProps) {
             </div>
 
             <div>
+              <CustomizeCard />
               <h3 className="label set-section">Behaviour</h3>
               {!form ? (
                 <Skeleton rows={4} height={40} label="Loading settings" />
