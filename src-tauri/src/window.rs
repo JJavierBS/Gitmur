@@ -3,7 +3,9 @@
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-use gitmur_model::{Error, Result};
+#[cfg(not(target_os = "macos"))]
+use gitmur_model::Error;
+use gitmur_model::Result;
 
 fn spawn(program: &str, args: &[&str], script: &Path) -> std::io::Result<()> {
     use std::os::unix::process::CommandExt;
