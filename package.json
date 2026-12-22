@@ -1,7 +1,7 @@
 {
   "name": "gitmur",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "packageManager": "pnpm@12.4.2",
   "scripts": {

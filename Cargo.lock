@@ -1543,7 +1543,7 @@ dependencies = [
 
 [[package]]
 name = "gitmur"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "directories",
  "gitmur-forge",
@@ -1568,7 +1568,7 @@ dependencies = [
 
 [[package]]
 name = "gitmur-forge"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "directories",
  "gitmur-model",
@@ -1585,7 +1585,7 @@ dependencies = [
 
 [[package]]
 name = "gitmur-git"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "gitmur-model",
  "gix",
@@ -1599,7 +1599,7 @@ dependencies = [
 
 [[package]]
 name = "gitmur-model"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -1608,7 +1608,7 @@ dependencies = [
 
 [[package]]
 name = "gitmur-ops"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "gitmur-model",
  "serde",
