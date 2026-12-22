@@ -659,7 +659,8 @@ mod tests {
     fn launch_path_skips_flags_and_resolves_relative() {
         let args = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>().into_iter();
         assert_eq!(launch_path(args(&["gitmur"]), Path::new("/tmp")), None);
-        assert_eq!(launch_path(args(&["gitmur", "--flag", "."]), Path::new("/tmp")), Some("/tmp".into()));
+        let tmp = Path::new("/tmp").canonicalize().unwrap().to_string_lossy().into_owned();
+        assert_eq!(launch_path(args(&["gitmur", "--flag", "."]), Path::new("/tmp")), Some(tmp));
         assert_eq!(launch_path(args(&["gitmur", "/nonexistent/x"]), Path::new("/tmp")), Some("/nonexistent/x".into()));
     }
 }
