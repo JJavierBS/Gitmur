@@ -129,7 +129,15 @@ shortened.</sub>
 
 ## Install
 
-There are no downloads yet: build it on your machine.
+```sh
+curl -fsSL https://raw.githubusercontent.com/JJavierBS/Gitmur/main/install.sh | sh
+```
+
+It downloads the [latest release](https://github.com/JJavierBS/Gitmur/releases/latest) and installs the package
+for your system: `.deb` or `.rpm` on Linux (x86_64), an AppImage in `~/.local/bin` where neither is used, and
+the app on macOS. Run it again to update. [Read the script](install.sh) first if you like.
+
+### Build it yourself
 
 You need Rust (stable), Node 20+, pnpm and git 2.38 or newer (2.40+ to predict rebase conflicts). On Linux,
 also `libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev libssl-dev`.
