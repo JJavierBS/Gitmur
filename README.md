@@ -6,11 +6,22 @@
 
 **A desktop git client where every branch is a line, and the one you are on colors everything.**
 
-macOS and Linux · GitHub and Bitbucket · no account
+<a href="#install"><img src="https://img.shields.io/badge/version-0.1.0-FFCA23?labelColor=1D1824" alt="Version 0.1.0"></a>
+<a href="#install"><img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux-14D3F7?labelColor=1D1824" alt="macOS and Linux"></a>
+<a href="#light-and-fast"><img src="https://img.shields.io/badge/package-6%20MB-72FED7?labelColor=1D1824" alt="6 MB package"></a>
+<a href="#light-and-fast"><img src="https://img.shields.io/badge/memory-200%20MB-B6FB3A?labelColor=1D1824" alt="200 MB of memory"></a>
+<a href="https://github.com/JJavierBS/Gitmur/commits/main"><img src="https://img.shields.io/github/last-commit/JJavierBS/Gitmur?color=C9ADFD&labelColor=1D1824" alt="Last commit"></a>
+<br>
+<a href="docs/ARCHITECTURE.md"><img src="https://img.shields.io/badge/Rust-1D1824?logo=rust&logoColor=white" alt="Rust"></a>
+<a href="docs/ARCHITECTURE.md"><img src="https://img.shields.io/badge/Tauri%202-1D1824?logo=tauri&logoColor=FFC131" alt="Tauri 2"></a>
+<a href="docs/ARCHITECTURE.md"><img src="https://img.shields.io/badge/React%2019-1D1824?logo=react&logoColor=61DAFB" alt="React 19"></a>
+<a href="docs/ARCHITECTURE.md"><img src="https://img.shields.io/badge/TypeScript-1D1824?logo=typescript&logoColor=3178C6" alt="TypeScript"></a>
 
-[Watch it with sound](https://cdn.jsdelivr.net/gh/JJavierBS/Gitmur@main/docs/media/gitmur.mp4) · [Install](#install) · [Shortcuts](#keyboard) · [Develop](#develop)
+GitHub and Bitbucket · works offline · no account
 
-<a href="https://cdn.jsdelivr.net/gh/JJavierBS/Gitmur@main/docs/media/gitmur.mp4"><img src="docs/media/gitmur.webp" width="100%" alt="Film: following a branch, asking an agent about a change, fixing it, committing it, and having the agent change Gitmur"></a>
+[Watch it with sound](https://cdn.jsdelivr.net/gh/JJavierBS/Gitmur@main/docs/media/gitmur.mp4) · [Install](#install) · [Performance](#light-and-fast) · [Shortcuts](#keyboard) · [Develop](#develop)
+
+<a href="https://cdn.jsdelivr.net/gh/JJavierBS/Gitmur@main/docs/media/gitmur.mp4"><img src="docs/media/gitmur.webp" width="100%" alt="Film: following a branch, turning the graph sideways, asking an agent about a change, fixing it, committing it, and having the agent change Gitmur"></a>
 
 </div>
 
@@ -18,17 +29,24 @@ macOS and Linux · GitHub and Bitbucket · no account
 
 The history keeps its graph: each branch has a color, in the lines, the rows, the sidebar and the pull
 requests. Your uncommitted work is the first row. Click a file and its diff takes the place of the graph.
-Press `H` to turn the graph sideways: each branch gets its own line, drawn from the commit it
-started at.
 
 ![History with the commit graph, one color per branch](docs/media/history.webp)
 
-## Know before it runs, undo after
+## See where each one starts
 
-Checkout, merge, rebase, push and the rest are read back in the bottom bar first: what moves, which
-conflicts are predicted, whether it needs a force-push. The journal then lets you undo.
+Press `H` and the graph turns sideways: one line per branch, leaving the commit it started from and coming
+back where it was merged. `←` and `→` follow a branch down to its origin or up to its merge. Branches that
+were merged and deleted keep their name.
 
-![A rebase read back in the bottom bar before running](docs/media/readback.webp)
+![Horizontal graph, with each branch leaving the commit it started from](docs/media/horizontal.webp)
+
+## Safe ones run, risky ones ask
+
+Fetch, pull, checkout, merge and the rest run at once, with one click or `Ctrl+Z` to undo. A hard reset, a
+force-push or anything else that can lose work stops first and says exactly what it will move and discard.
+Prefer to see it every time? Settings can preview every operation.
+
+![A hard reset asking first, with the commits and files it would discard](docs/media/readback.webp)
 
 ## Fix it where you see it
 
@@ -61,6 +79,48 @@ builds and passes every check.
 </table>
 
 Also interactive rebase, cherry-pick, revert, stash, and fetch in the background. Local git works fully offline.
+
+## Light and fast
+
+The core is Rust and the window uses the system's own WebKit, so there is no browser inside the package.
+
+| | Small repository | [git/git](https://github.com/git/git), 86,801 commits |
+| --- | ---: | ---: |
+| Memory, whole app | 200 MB | 335 MB |
+| CPU while idle | under 0.5 % | under 0.5 % |
+
+| | |
+| --- | ---: |
+| Linux package (`.deb`) | 6.3 MB |
+| From launch to a loaded interface | 0.34 s |
+
+What the core takes on those 86,801 commits:
+
+| | |
+| --- | ---: |
+| Lay out the graph of the whole history | 166 ms, or 1.5 s without a commit-graph |
+| Read the next 400 commits while scrolling | 3 ms |
+| Horizontal graph of 1,000 commits | 4 ms |
+| Search every message and author | 5 ms, once indexed |
+| Status of the working tree | 15 ms |
+
+A fresh clone has no commit-graph, which is git's own index of the history. `git commit-graph write --reachable`
+creates it, and makes the first load of a big repository about nine times faster.
+
+<details>
+<summary>How this was measured</summary>
+
+Version 0.1.0 on a laptop with an Intel Core i5-1334U, Ubuntu 24.04 and WebKitGTK 2.52, in a 1440×900 window.
+Memory adds up the app and its WebKit processes (PSS, so shared pages count once), eight seconds after
+opening the repository. The launch time is the median of ten runs with files already in the disk cache.
+The core times are medians of 15 runs and leave out drawing. macOS has not been measured. To repeat it on Linux:
+
+```sh
+scripts/memory.sh target/release/gitmur /path/to/repo
+cargo run --release -p gitmur-git --example bench -- /path/to/repo
+```
+
+</details>
 
 <sub>Screens and film use the built-in demo repository. Music: "Digital Lemonade" by
 [Kevin MacLeod](https://incompetech.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
@@ -105,6 +165,8 @@ copy of WebKit; the others use the one in the system.
 Bundles land in `target/release/bundle/`. A standalone binary built with plain cargo needs
 `--features custom-protocol`.
 
+On launch, Gitmur looks for a newer signed version in GitHub Releases and offers to install it.
+
 The macOS build is checked by the compiler and linter, but has not been tried on a Mac yet. Reports are welcome.
 
 ## Keyboard
@@ -115,6 +177,8 @@ On macOS, `Cmd` takes the place of `Ctrl`.
 | --- | --- |
 | `Ctrl+K` | Any command, branch, pull request or issue |
 | `J` `K` | Next and previous |
+| `H` | Vertical or horizontal graph |
+| `←` `→` | Along the branch, in the horizontal graph |
 | `E` | Edit the open file |
 | `Q` | Ask your agent about it |
 | `S` | Stage the hunk or line |
