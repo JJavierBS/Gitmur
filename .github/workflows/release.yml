@@ -159,6 +159,7 @@ jobs:
       - name: Verify latest.json platforms and publish release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
           RELEASE_ID: ${{ needs.create-release.outputs.release_id }}
           TAG: ${{ needs.create-release.outputs.tag_name }}
           KEEP_DRAFT: ${{ github.event_name == 'workflow_dispatch' && inputs.draft || false }}
