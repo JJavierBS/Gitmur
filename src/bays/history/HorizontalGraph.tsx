@@ -45,20 +45,20 @@ function dates(rows: { x: number; row: GraphRow }[]): { x: number; text: string 
   return out;
 }
 
-function LineLabel({ line, x, room, current, kinds, onPick }: { line: BranchLine; x: number; room: number; current: boolean; kinds: Map<string, RefKind>; onPick: Props["onPick"] }) {
+/** The branch's name. Where it started is drawn, so it is only written while that commit is out of view. */
+function LineLabel({ line, x, room, originHidden, current, kinds, onPick }: { line: BranchLine; x: number; room: number; originHidden: boolean; current: boolean; kinds: Map<string, RefKind>; onPick: Props["onPick"] }) {
   const { fork, name } = line;
   const kind = name ? kinds.get(name) : undefined;
-  if (!name && !fork) return null;
   const base = fork?.name ?? "an unnamed line";
+  const origin = fork ? `Branched from ${base} at ${fork.shortOid}\n${fork.summary}` : "";
+  const title = [name, origin].filter(Boolean).join("\n");
+  if (!name && !originHidden) return null;
   return (
     <div className="track-label" style={{ transform: `translate(${x}px, ${trackY(line.track) - 37}px)`, maxWidth: room, "--h": laneVar(line.color) } as CSSProperties}>
-      {name && (kind === "local" || kind === "remote" ? <RefChip name={name} kind={current ? "head" : kind} /> : <b className="track-gone ell" title={`${name} (branch deleted)`}>{name}</b>)}
-      {fork && (
-        <button type="button" className="track-origin" title={`Branched from ${base} at ${fork.shortOid}\n${fork.summary}`} onClick={() => onPick(fork.row, "center")}>
-          <span className="track-base ell">
-            from <b>{base}</b>
-          </span>
-          <span className="ell">at {fork.summary}</span>
+      {name && (kind === "local" || kind === "remote" ? <RefChip name={name} kind={current ? "head" : kind} title={title} /> : <b className="track-gone ell" title={title}>{name}</b>)}
+      {fork && originHidden && (
+        <button type="button" className="track-origin ell" title={origin} onClick={() => onPick(fork.row, "center")}>
+          from <b>{base}</b>
         </button>
       )}
     </div>
@@ -156,11 +156,11 @@ export function HorizontalGraph({ el, data, nodeOf, rowOf, items, totalSize, off
           </span>
         ))}
         {labels.map(({ line: l, x }) => (
-          <LineLabel key={l.id} line={l} x={x} room={labelRoom(x, labels.flatMap((o) => (o.line.track === l.track ? [o.x] : [])), viewLeft + viewport)} current={!!l.name && kinds.get(l.name) === "local" && !!rowOf(l.tip)?.refs.includes("HEAD")} kinds={kinds} onPick={onPick} />
+          <LineLabel key={l.id} line={l} x={x} room={labelRoom(x, labels.flatMap((o) => (o.line.track === l.track ? [o.x] : [])), viewLeft + viewport)} originHidden={!!l.fork && rowX(l.fork.row, w) < viewLeft} current={!!l.name && kinds.get(l.name) === "local" && !!rowOf(l.tip)?.refs.includes("HEAD")} kinds={kinds} onPick={onPick} />
         ))}
         {pills.map((p) => (
           <span key={p.row} className="track-pill" style={{ transform: `translate(${p.x - 10}px, ${trackY(p.track) + 11}px)`, maxWidth: pillRoom(p) }}>
-            <RefChip name={p.chip.name} kind={p.chip.kind} remote={p.chip.remote ?? undefined} title={p.title} />
+            <RefChip name={p.chip.name} kind={p.chip.kind} remote={p.chip.remote ?? undefined} label={p.chip.kind === "remote" ? p.chip.name.slice(0, p.chip.name.indexOf("/")) : undefined} title={p.title} />
             {p.more > 0 && <span className="ref-more">+{p.more}</span>}
           </span>
         ))}

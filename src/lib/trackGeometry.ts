@@ -6,7 +6,7 @@ export const TRACK = 66;
 /** Room above the first track for the dates. */
 const TOP = 62;
 const RADIUS = 14;
-const LABEL_MAX = 460;
+const LABEL_MAX = 280;
 const LABEL_MIN = 200;
 /** Stretch of line that must remain for its label to stay with it. */
 const LABEL_HOLD = 40;

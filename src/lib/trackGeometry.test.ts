@@ -53,9 +53,9 @@ describe("track geometry", () => {
   });
 
   it("lets a label grow up to the next one on its track", () => {
-    expect(labelRoom(100, [100, 500, 900], 2000)).toBe(390);
-    expect(labelRoom(900, [100, 500, 900], 2000)).toBe(460);
-    expect(labelRoom(900, [], 1208)).toBe(300);
+    expect(labelRoom(100, [100, 320, 900], 2000)).toBe(210);
+    expect(labelRoom(900, [100, 500, 900], 2000)).toBe(280);
+    expect(labelRoom(900, [], 1138)).toBe(230);
   });
 
   it("moves to the closest commit of the nearest track", () => {

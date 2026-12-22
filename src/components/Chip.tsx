@@ -22,14 +22,14 @@ export function ChipGroup<T extends string>({ value, options, onChange, label }:
 }
 
 /** Ref pill in its branch color: local and HEAD filled, remotes tinted, tags outlined. */
-export function RefChip({ name, kind, remote, title }: { name: string; kind: "head" | "local" | "remote" | "tag"; remote?: string; title?: string }) {
+export function RefChip({ name, label = name, kind, remote, title }: { name: string; /** Shorter text where the color already tells the branch. */ label?: string; kind: "head" | "local" | "remote" | "tag"; remote?: string; title?: string }) {
   const colors = useBranchColors();
   const color = kind === "tag" ? undefined : name === "HEAD" ? "var(--live)" : laneVar(colors.ofRef(kind === "remote" ? "remote" : "local", name));
   return (
     <span className={`ref ref-${kind}`} title={title ?? name} style={color ? ({ "--ref": color } as CSSProperties) : undefined}>
       {kind === "tag" && <Icon name="tag" size={10} />}
       {kind === "head" && name !== "HEAD" && <Icon name="check" size={10} />}
-      <span className="ell">{name}</span>
+      <span className="ell">{label}</span>
       {remote && <i className="ref-mark" role="img" title={`in sync with ${remote}`} aria-label={`in sync with ${remote}`} />}
     </span>
   );

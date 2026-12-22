@@ -12,7 +12,7 @@ interface Line {
   track: number;
 }
 
-const LABEL_COLUMNS = 8;
+const LABEL_COLUMNS = 6;
 const RANKS: Record<string, number> = { main: 0, master: 0, trunk: 0, develop: 1, development: 1, dev: 1, next: 1, staging: 1 };
 const rank = (name: string) => RANKS[name] ?? 2;
 const start = (l: Line) => l.fork ?? l.root;

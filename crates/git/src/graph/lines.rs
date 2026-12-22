@@ -9,7 +9,7 @@ use super::refset::BranchTip;
 pub(crate) const NONE: u32 = u32::MAX;
 
 /// Columns a track stays reserved after a branch starts, so its label never runs into the next one.
-const LABEL_COLUMNS: u32 = 8;
+const LABEL_COLUMNS: u32 = 6;
 
 /// A run of first parents that belongs to one branch. Rows count from the newest commit.
 pub(crate) struct Line {

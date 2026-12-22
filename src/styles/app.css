@@ -263,8 +263,7 @@ svg.icon { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: 
 .track-label { position: absolute; left: 0; top: 0; display: flex; align-items: center; height: 22px; border-radius: var(--r-full); background: var(--ground); font-size: 14px; white-space: nowrap; }
 .track-label .ref { flex: 0 1 auto; min-width: 0; }
 .track-gone { flex: 0 1 auto; min-width: 0; margin-right: 6px; color: var(--h); font-weight: 600; }
-.track-origin { display: flex; gap: 5px; flex: 0 1000 auto; min-width: 130px; padding: 0 6px 0 0; color: var(--mute); text-align: left; }
-.track-base { flex: none; max-width: 180px; }
+.track-origin { flex: 0 1 auto; min-width: 70px; padding: 0 6px 0 0; color: var(--mute); text-align: left; }
 .track-origin b { color: var(--soft); font-weight: 600; }
 .track-origin:hover { color: var(--text); text-decoration: underline; }
 .track-pill { position: absolute; left: 0; top: 0; display: flex; align-items: center; pointer-events: none; }
