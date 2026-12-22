@@ -4,6 +4,7 @@ import { applyChanges, diffLines } from "./linediff";
 import { GRAPH_CSS_BASE, GRAPH_CSS_INDEX, GRAPH_ROWS_BASE, GRAPH_ROWS_WORK, KEYCHAIN_OURS, PATHS, ROW_WINDOW_TEST, mutate, synthFile } from "./content";
 import { generateHistory, generateSmall, type DemoHistory } from "./history";
 import { layoutRows, type Layout } from "./layout";
+import { layoutLines } from "./lines";
 import { ME, TEAM, type DCommit } from "./model";
 import { fakeOid, int, pick, rngFor } from "./rng";
 
@@ -342,6 +343,11 @@ export class DemoRepo {
   graphChunk(scope: T.GraphScope, start: number, count: number): T.GraphChunk {
     const l = this.layout(scope);
     return { start, rows: l.rows.slice(start, start + count), total: l.rows.length, maxLanes: l.maxLanes, generation: this.generation };
+  }
+
+  graphLines(scope: T.GraphScope, start: number, count: number): T.LineChunk {
+    const branches = scope === "mine" ? [] : this.listRefs().filter((r) => r.kind === "local" || r.kind === "remote");
+    return { ...layoutLines(this.layout(scope), branches, start, count, scope === "mine"), generation: this.generation };
   }
 
   searchCommits(scope: T.GraphScope, query: string, limit: number): { row: number; oid: string }[] {

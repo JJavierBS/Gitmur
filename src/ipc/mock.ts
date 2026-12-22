@@ -136,6 +136,8 @@ async function dispatch(cmd: string, a: Record<string, unknown>): Promise<unknow
       return repoOf(a).listRefs();
     case "graph_chunk":
       return repoOf(a).graphChunk(a.scope as T.GraphScope, Number(a.start), Number(a.count));
+    case "graph_lines":
+      return repoOf(a).graphLines(a.scope as T.GraphScope, Number(a.start), Number(a.count));
     case "search_commits":
       return repoOf(a).searchCommits(a.scope as T.GraphScope, String(a.query), Number(a.limit));
     case "row_of_commit":

@@ -45,6 +45,8 @@ export const api = {
   listRefs: (repo: string) => call<T.RefInfo[]>("list_refs", { repo }),
   graphChunk: (repo: string, scope: T.GraphScope, start: number, count: number) =>
     call<T.GraphChunk>("graph_chunk", { repo, scope, start, count }),
+  graphLines: (repo: string, scope: T.GraphScope, start: number, count: number) =>
+    call<T.LineChunk>("graph_lines", { repo, scope, start, count }),
   searchCommits: (repo: string, scope: T.GraphScope, query: string, limit: number) =>
     call<{ row: number; oid: T.Oid }[]>("search_commits", { repo, scope, query, limit }),
   rowOfCommit: (repo: string, scope: T.GraphScope, oid: T.Oid) => call<number | null>("row_of_commit", { repo, scope, oid }),

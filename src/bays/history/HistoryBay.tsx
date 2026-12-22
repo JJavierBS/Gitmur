@@ -16,6 +16,7 @@ import { api } from "../../ipc/api";
 import type { GraphRow, GraphScope, RefKind } from "../../ipc/types";
 import { DEFAULT_GEOMETRY, graphColumnWidth, laneX, traceBranch } from "../../lib/graphGeometry";
 import { laneVar } from "../../lib/lanes";
+import { COLUMN, neighborTrack } from "../../lib/trackGeometry";
 import { age, grouped } from "../../lib/time";
 import { unsavedPaths, useEditor } from "../../state/editor";
 import { useApp } from "../../state/app";
@@ -28,8 +29,11 @@ import { CommitDiff } from "./CommitDiff";
 import { CommitDock } from "./CommitDock";
 import { commitMenu } from "./commitActions";
 import { GraphCell } from "./GraphCell";
-import { useHistory } from "./store";
+import { HorizontalGraph } from "./HorizontalGraph";
+import { summarizeRefs } from "./refSummary";
+import { useHistory, type HistoryLayout } from "./store";
 import { setVisibleRange, useGraph } from "./useGraph";
+import { useLines } from "./useLines";
 import { useScaledList } from "./useScaledList";
 import { headLink, summarizeStatus, WipRow } from "./WipRow";
 
@@ -39,28 +43,18 @@ const SCOPES: { value: GraphScope; label: string; title: string }[] = [
   { value: "current", label: "Current", title: "Only what HEAD can reach" },
   { value: "mine", label: "Mine", title: "Commits you authored" },
 ];
+const LAYOUTS: { value: HistoryLayout; label: string; title: string }[] = [
+  { value: "vertical", label: "Vertical", title: "One commit per row (H)" },
+  { value: "horizontal", label: "Horizontal", title: "One line per branch, from the commit it started at (H)" },
+];
+/** Empty columns after the newest commit, so the label of a branch that just started fits. */
+const TRAILING_COLUMNS = 5;
 const SCOPE_TITLE: Record<GraphScope, string> = { all: "all branches", current: "this branch", mine: "your commits" };
 
 export let focusHistorySearch: (() => void) | null = null;
 
 function firstName(n: string) {
   return n.split(/\s+/)[0] ?? n;
-}
-
-type ChipSpec = { name: string; kind: "head" | "local" | "remote" | "tag"; remote: string | null };
-
-/** One chip per strip: HEAD's branch, else local, tag, remote; `origin/x` folds into a local `x` at the same commit. */
-function summarizeRefs(refs: string[], kinds: Map<string, RefKind>): { chip: ChipSpec | null; more: number } {
-  const kindOf = (r: string) => kinds.get(r);
-  const locals = refs.filter((r) => r !== "HEAD" && kindOf(r) === "local");
-  const remoteOf = (local: string) => refs.find((r) => kindOf(r) === "remote" && r.slice(r.indexOf("/") + 1) === local) ?? null;
-  const folded = new Set(refs.filter((r) => kindOf(r) === "remote" && locals.includes(r.slice(r.indexOf("/") + 1))));
-  const visible = refs.filter((r) => r !== "HEAD" && !folded.has(r));
-  const hasHead = refs.includes("HEAD");
-  const pick = locals[0] ?? visible.find((r) => kindOf(r) === "tag") ?? visible[0];
-  if (!pick) return { chip: hasHead ? { name: "HEAD", kind: "head", remote: null } : null, more: 0 };
-  const kind = hasHead && kindOf(pick) === "local" ? "head" : kindOf(pick) === "tag" ? "tag" : kindOf(pick) === "remote" ? "remote" : "local";
-  return { chip: { name: pick, kind, remote: remoteOf(pick) }, more: visible.length - 1 };
 }
 
 const HistoryRow = function HistoryRow({ row, index, selected, cocked, fresh, marked, graphW, kinds, onPick, onMenu }: {
@@ -151,6 +145,9 @@ const greeted = new Set<string>();
 export function HistoryBay({ repo, info }: BayProps) {
   const scope = useHistory((s) => s.scope);
   const setScope = useHistory((s) => s.setScope);
+  const layout = useHistory((s) => s.layout);
+  const setLayout = useHistory((s) => s.setLayout);
+  const horizontal = layout === "horizontal";
   const sel = useHistory((s) => s.row);
   const selOid = useHistory((s) => s.oid);
   const select = useHistory((s) => s.select);
@@ -184,8 +181,14 @@ export function HistoryBay({ repo, info }: BayProps) {
     parent.current = el;
     setListEl(el);
   }, []);
-  const v = useScaledList({ count: total, stride: STRIDE, overscan: 16, el: listEl });
-  const { items, first, last } = v;
+  const v = useScaledList({ count: horizontal && total ? total + TRAILING_COLUMNS : total, stride: horizontal ? COLUMN : STRIDE, overscan: horizontal ? 8 : 16, el: listEl, axis: horizontal ? "x" : "y" });
+  const { items } = v;
+  const clampRow = (i: number) => Math.max(0, Math.min(Math.max(0, total - 1), i));
+  const first = horizontal ? clampRow(total - 1 - v.last) : v.first;
+  const last = horizontal ? clampRow(total - 1 - v.first) : v.last;
+  const scrollToIndex = v.scrollToIndex;
+  const reveal = useCallback((row: number, align: "auto" | "center" = "auto") => scrollToIndex(horizontal ? total - 1 - row : row, align), [scrollToIndex, horizontal, total]);
+  const tracks = useLines(repo, scope, snap.generation, first, horizontal);
   useEffect(() => {
     setVisibleRange(repo, scope, first, last);
     void cache.ensure(first, last);
@@ -201,10 +204,27 @@ export function HistoryBay({ repo, info }: BayProps) {
       if (i < 0 || i >= total) return;
       committedFrom.current = null;
       select(i, cache.getRow(i)?.oid ?? null);
-      v.scrollToIndex(i, align);
+      reveal(i, align);
     },
-    [cache, select, total, v],
+    [cache, select, total, reveal],
   );
+
+  // The horizontal graph opens at the selection and stays at the newest commit while you are there.
+  const placedIn = useRef<HTMLElement | null>(null);
+  const atNewest = useRef(false);
+  const ready = v.viewport > 0 && total > 0;
+  useLayoutEffect(() => {
+    if (!listEl || !ready) return;
+    if (placedIn.current !== listEl) {
+      const opening = placedIn.current === null;
+      placedIn.current = listEl;
+      if (horizontal || !opening) reveal(wip ? 0 : sel, "center");
+    } else if (horizontal && atNewest.current) scrollToIndex(total + TRAILING_COLUMNS - 1);
+    // Only a new list, its size or its length place it again; scrolling and selecting do not.
+  }, [listEl, ready, total, v.viewport]);
+  useEffect(() => {
+    atNewest.current = horizontal && v.atEnd;
+  }, [horizontal, v.offset, v.atEnd]);
 
   // Keep the selected oid in sync once its chunk lands, and follow it across layout rebuilds.
   const lastGen = useRef(snap.generation);
@@ -249,17 +269,23 @@ export function HistoryBay({ repo, info }: BayProps) {
       if (r !== null) {
         void cache.ensure(r, r).then(() => {
           select(r, jump);
-          v.scrollToIndex(r, "center");
+          reveal(r, "center");
         });
       }
     });
-  }, [jump, repo, scope, cache, go, jumpTo]);
+  }, [jump, repo, scope, cache, go, jumpTo, reveal]);
 
   const nav = useNavList(
     "history.graph",
     "history",
     {
       move: (d) => {
+        if (horizontal && !wip) {
+          const to = neighborTrack(tracks.nodeOf, sel, d > 0 ? 1 : -1, first, last);
+          if (to !== null) go(to);
+          else if (d < 0 && hasWork) selectWip();
+          return;
+        }
         if (wip) d > 0 && go(0);
         else if (d < 0 && sel === 0 && hasWork) selectWip();
         else go(step(sel, d, total));
@@ -317,6 +343,20 @@ export function HistoryBay({ repo, info }: BayProps) {
     };
   }, [search, runSearch]);
 
+  const nodeOf = tracks.nodeOf;
+  useEffect(() => {
+    if (!horizontal) return;
+    const along = (side: "older" | "newer") => {
+      const to = nodeOf(sel)?.[side] ?? null;
+      if (wip) go(0);
+      else if (to !== null) go(to);
+    };
+    return registerAction([
+      { id: "history.older", title: "Older commit on the line, then the one it branched from", group: "History", bay: "history", hidden: true, shortcut: "arrowleft", run: () => along("older") },
+      { id: "history.newer", title: "Newer commit on the line, then the merge that took it", group: "History", bay: "history", hidden: true, shortcut: "arrowright", run: () => along("newer") },
+    ]);
+  }, [horizontal, nodeOf, sel, wip, go]);
+
   const onMenu = (e: React.MouseEvent, i: number) => {
     const r = cache.getRow(i);
     if (!r) return;
@@ -326,10 +366,10 @@ export function HistoryBay({ repo, info }: BayProps) {
   };
 
   const selRow = cache.getRow(sel);
-  const trace = !wip && selRow && items.length && sel >= first && sel <= last ? traceBranch((i) => cache.getRow(i), sel, first, last) : null;
+  const trace = !horizontal && !wip && selRow && items.length && sel >= first && sel <= last ? traceBranch((i) => cache.getRow(i), sel, first, last) : null;
   const traceTop = items.find((it) => it.index === sel)?.top ?? 0;
   const grown = useGrowth(`${repo}:${scope}`, snap.total);
-  const link = hasWork ? headLink((i) => cache.getRow(i), headOid, Math.min(total, 400)) : null;
+  const link = hasWork && !horizontal ? headLink((i) => cache.getRow(i), headOid, Math.min(total, 400)) : null;
   const shownPath = diffOpen ? (wip ? wipPath : file) : null;
   const back = (
     <Button size="sm" keyLabel="Esc" onClick={closeDiff}>
@@ -337,12 +377,13 @@ export function HistoryBay({ repo, info }: BayProps) {
     </Button>
   );
   return (
-    <div className={`bay-grid history ${dockOpen ? "with-dock" : ""}`} style={{ "--graph-w": `${graphW}px` } as React.CSSProperties}>
+    <div className={`bay-grid history ${dockOpen ? "with-dock" : ""}`} style={{ "--graph-w": `${horizontal ? 44 : graphW}px` } as React.CSSProperties}>
       <section className="pane" aria-label="History">
         <PaneHeader
           title={`History of ${SCOPE_TITLE[scope]}`}
           tools={
             <>
+              <ChipGroup label="Layout" value={layout} onChange={setLayout} options={LAYOUTS} />
               <ChipGroup label="Scope" value={scope} onChange={setScope} options={SCOPES} />
             </>
           }
@@ -384,7 +425,7 @@ export function HistoryBay({ repo, info }: BayProps) {
             </span>
           </form>
         )}
-        {hasWork && <WipRow summary={pending} unsaved={unsaved} lane={link?.lane ?? 0} selected={wip} onPick={selectWip} />}
+        {hasWork && <WipRow summary={pending} unsaved={unsaved} lane={link?.lane ?? 0} tail={!horizontal} selected={wip} onPick={selectWip} />}
         {cache.errorOf(cache.chunkIndexOf(first)) ? (
           <ErrorStrip error={cache.errorOf(cache.chunkIndexOf(first))} title="Could not load history" onRetry={() => cache.reset()} />
         ) : snap.total === 0 ? (
@@ -392,8 +433,46 @@ export function HistoryBay({ repo, info }: BayProps) {
             <p className="empty-title">{scope === "mine" ? "No commits by you here" : "No commits yet"}</p>
             <div className="empty-body">{scope === "mine" ? "Switch to All to see everyone's history." : "Stage files in Changes (2) and commit with Ctrl+Enter; the first commit starts the graph."}</div>
           </div>
+        ) : horizontal ? (
+          <>
+            {!!tracks.error && <ErrorStrip error={tracks.error} title="Could not lay out the branches" onRetry={tracks.retry} />}
+            <div
+              key="horizontal"
+              ref={listRef}
+              className="tracks-list"
+              role="listbox"
+              aria-label="Commits by branch"
+              aria-orientation="horizontal"
+              aria-activedescendant={!wip && selRow ? `hrow-${sel}` : undefined}
+              tabIndex={0}
+              {...nav}
+            >
+              {/* The scroll range exists before the branches load, so the list can open at the newest commit. */}
+              <div className="tracks-range" style={{ width: v.totalSize }} />
+              {tracks.lines && (
+                <HorizontalGraph
+                  el={listEl}
+                  data={tracks.lines}
+                  nodeOf={nodeOf}
+                  rowOf={(i) => (tracks.lines?.generation === snap.generation ? cache.getRow(i) : undefined)}
+                  items={items}
+                  totalSize={v.totalSize}
+                  offset={v.offset}
+                  viewport={v.viewport}
+                  selected={wip ? null : sel}
+                  headOid={headOid}
+                  kinds={kinds}
+                  fresh={fresh}
+                  marked={marked}
+                  onPick={go}
+                  onMenu={onMenu}
+                />
+              )}
+            </div>
+          </>
         ) : (
           <div
+            key="vertical"
             ref={listRef}
             className="hist-list"
             role="grid"
@@ -454,7 +533,7 @@ export function HistoryBay({ repo, info }: BayProps) {
             <ChangesPanel repo={repo} info={info} bay="history" onOpen={() => openDiff(null)} />
           </Dock>
         ) : (
-          <CommitDock repo={repo} lane={selRow?.color ?? 0} />
+          <CommitDock repo={repo} lane={(horizontal ? nodeOf(sel)?.color : undefined) ?? selRow?.color ?? 0} />
         ))}
     </div>
   );

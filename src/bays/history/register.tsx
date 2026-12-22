@@ -36,6 +36,15 @@ registerAction([
     run: () => askAgent({ path: useHistory.getState().file!, oid: sel()! }),
   },
   { id: "history.wip", title: "Show uncommitted changes", group: "History", shortcut: "w", bay: "history", run: () => useHistory.getState().selectWip() },
+  {
+    id: "history.layout",
+    title: "Switch between vertical and horizontal graph",
+    group: "History",
+    bay: "history",
+    shortcut: "h",
+    keywords: "branches timeline orientation",
+    run: () => useHistory.getState().setLayout(useHistory.getState().layout === "horizontal" ? "vertical" : "horizontal"),
+  },
   { id: "history.search", title: "Search history", group: "History", bay: "history", shortcut: "/", run: () => focusHistorySearch?.() },
   {
     id: "history.cherryPick",

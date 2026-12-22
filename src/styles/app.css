@@ -238,6 +238,38 @@ svg.icon { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: 
 .hist-search input { flex: 1; background: none; border: 0; outline: none; color: var(--text); font-size: 16.5px; }
 .hist-search input::placeholder { color: var(--mute); }
 
+/* horizontal history: one track per branch */
+.tracks-list { flex: 1; min-height: 0; margin-top: 6px; overflow: auto; overscroll-behavior-x: contain; contain: strict; border-radius: var(--r-m); }
+.tracks-list:focus-visible { outline-offset: -2px; }
+.tracks-range { height: 0; }
+.tracks { position: relative; overflow: hidden; }
+.tracks-window { position: absolute; left: 0; top: 0; }
+.tracks-window > svg { display: block; overflow: visible; }
+.track-lines { fill: none; stroke-width: 4; stroke-linejoin: round; pointer-events: none; }
+.track-lines .beside { stroke-width: 2.5; }
+.track-lines .track-glow { stroke-width: 14; stroke-linecap: round; opacity: 0.26; }
+.track-node { cursor: default; }
+.track-node rect { fill: transparent; }
+.track-node .gap { fill: var(--ground); }
+.track-node .dot { fill: var(--h); }
+.track-node .core { fill: var(--lit); }
+.track-node .halo, .track-node .origin { fill: none; stroke-width: 2.5; }
+.track-node .halo { stroke: var(--h); opacity: 0; transition: opacity var(--t) var(--ease); }
+.track-node:hover .halo { opacity: 0.6; }
+.track-node.sel .halo { stroke: var(--lit); opacity: 1; }
+.track-node .marked { fill: var(--live); stroke: var(--on-color); stroke-width: 2; }
+.track-node .news-dot { fill: var(--alert-solid); stroke: var(--ground); stroke-width: 2; }
+.track-date { position: absolute; top: 2px; font-size: 14px; color: var(--faint); white-space: nowrap; pointer-events: none; }
+.track-label { position: absolute; left: 0; top: 0; display: flex; align-items: center; height: 22px; border-radius: var(--r-full); background: var(--ground); font-size: 14px; white-space: nowrap; }
+.track-label .ref { flex: 0 1 auto; min-width: 0; }
+.track-gone { flex: 0 1 auto; min-width: 0; margin-right: 6px; color: var(--h); font-weight: 600; }
+.track-origin { display: flex; gap: 5px; flex: 0 1000 auto; min-width: 130px; padding: 0 6px 0 0; color: var(--mute); text-align: left; }
+.track-base { flex: none; max-width: 180px; }
+.track-origin b { color: var(--soft); font-weight: 600; }
+.track-origin:hover { color: var(--text); text-decoration: underline; }
+.track-pill { position: absolute; left: 0; top: 0; display: flex; align-items: center; pointer-events: none; }
+.track-pill .ref { min-width: 0; margin-right: 4px; pointer-events: auto; }
+
 /* uncommitted row: the next point of the branch you are on */
 .wip-row { position: relative; flex: none; width: calc(100% - 24px); height: 38px; align-items: center; color: var(--text); isolation: isolate; }
 .wip-graph { align-self: stretch; overflow: hidden; }

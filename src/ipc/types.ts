@@ -92,6 +92,60 @@ export interface GraphChunk {
   generation: number;
 }
 
+/** A commit in the horizontal graph. Rows count from the newest commit. */
+export interface LineNode {
+  line: number;
+  track: number;
+  color: number;
+  /** First parent; for the oldest commit of a line, the one it branched from. */
+  older: number | null;
+  /** Next commit on the line; at its tip, the merge that took it. */
+  newer: number | null;
+}
+
+/** The commit a line branched from. */
+export interface LineFork {
+  row: number;
+  oid: Oid;
+  shortOid: string;
+  summary: string;
+  track: number;
+  name: string | null;
+}
+
+/** One branch drawn on its own horizontal track. */
+export interface BranchLine {
+  id: number;
+  /** Short ref name, or the name in the merge message once the branch is gone. */
+  name: string | null;
+  color: number;
+  track: number;
+  tip: number;
+  root: number;
+  /** Newest row the track is drawn to: the tip, or the last merge that took it. */
+  end: number;
+  fork: LineFork | null;
+}
+
+/** A merge of a parent other than the first. */
+export interface LineLink {
+  fromRow: number;
+  fromTrack: number;
+  toRow: number;
+  toTrack: number;
+  color: number;
+  fromTip: boolean;
+}
+
+export interface LineChunk {
+  start: number;
+  nodes: LineNode[];
+  lines: BranchLine[];
+  links: LineLink[];
+  total: number;
+  generation: number;
+}
+
 export type GraphScope = "all" | "current" | "mine";
 
 // commits & diffs

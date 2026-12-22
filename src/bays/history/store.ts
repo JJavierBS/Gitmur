@@ -1,7 +1,15 @@
 import { create } from "zustand";
 import type { GraphScope, Oid } from "../../ipc/types";
 
+export type HistoryLayout = "vertical" | "horizontal";
+const LAYOUT_KEY = "gitmur.historyLayout";
+
+function storedLayout(): HistoryLayout {
+  return typeof localStorage !== "undefined" && localStorage.getItem(LAYOUT_KEY) === "horizontal" ? "horizontal" : "vertical";
+}
+
 interface HistoryState {
+  layout: HistoryLayout;
   scope: GraphScope;
   row: number;
   oid: Oid | null;
@@ -17,6 +25,7 @@ interface HistoryState {
   /** The uncommitted row is selected instead of a commit. */
   wip: boolean;
   diffMode: "unified" | "split";
+  setLayout(l: HistoryLayout): void;
   setScope(s: GraphScope): void;
   select(row: number, oid: Oid | null): void;
   toggleMark(oid: Oid): void;
@@ -31,6 +40,7 @@ interface HistoryState {
 }
 
 export const useHistory = create<HistoryState>((set, get) => ({
+  layout: storedLayout(),
   scope: "all",
   row: 0,
   oid: null,
@@ -41,6 +51,10 @@ export const useHistory = create<HistoryState>((set, get) => ({
   diffOpen: false,
   wip: false,
   diffMode: "unified",
+  setLayout: (layout) => {
+    localStorage.setItem(LAYOUT_KEY, layout);
+    set({ layout, diffOpen: false });
+  },
   setScope: (scope) => set({ scope, row: 0, oid: null, jump: get().oid, diffOpen: false }),
   select: (row, oid) => {
     const fresh = get().fresh;

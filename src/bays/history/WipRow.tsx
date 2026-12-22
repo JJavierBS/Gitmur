@@ -40,7 +40,7 @@ export function headLink(getRow: (i: number) => GraphRow | undefined, headOid: s
 }
 
 /** Uncommitted work as the newest point of the branch you are on: a hollow node on a dashed line. */
-export function WipRow({ summary, unsaved, lane, selected, onPick }: { summary: WipSummary; unsaved: number; lane: number; selected: boolean; onPick: () => void }) {
+export function WipRow({ summary, unsaved, lane, tail = true, selected, onPick }: { summary: WipSummary; unsaved: number; lane: number; tail?: boolean; selected: boolean; onPick: () => void }) {
   const x = laneX(lane, G);
   const mid = G.rowHeight / 2;
   const parts = [
@@ -54,7 +54,7 @@ export function WipRow({ summary, unsaved, lane, selected, onPick }: { summary: 
       <span className="wip-graph" aria-hidden>
         <svg width="100%" height={G.rowHeight}>
           <path className="wip-join" d={`M${x} ${mid}H2000`} />
-          <path className="wip-line" d={`M${x} ${mid}V${G.rowHeight}`} />
+          {tail && <path className="wip-line" d={`M${x} ${mid}V${G.rowHeight}`} />}
           <circle className="wip-node" cx={x} cy={mid} r={7} />
         </svg>
       </span>

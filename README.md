@@ -18,6 +18,8 @@ macOS and Linux · GitHub and Bitbucket · no account
 
 The history keeps its graph: each branch has a color, in the lines, the rows, the sidebar and the pull
 requests. Your uncommitted work is the first row. Click a file and its diff takes the place of the graph.
+Press `H` to turn the graph sideways: each branch gets its own line, labelled with the branch and commit it
+started from.
 
 ![History with the commit graph, one color per branch](docs/media/history.webp)
 

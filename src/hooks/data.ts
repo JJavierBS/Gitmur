@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../ipc/api";
-import type { DiffSource, Oid, RefInfo } from "../ipc/types";
+import type { DiffSource, GraphScope, Oid, RefInfo } from "../ipc/types";
 import { BranchColors } from "../lib/lanes";
 import { useApp } from "../state/app";
 
@@ -10,6 +10,7 @@ export const keys = {
   status: (r: string) => ["repo", r, "status"] as const,
   stashes: (r: string) => ["repo", r, "stashes"] as const,
   journal: (r: string) => ["repo", r, "journal"] as const,
+  lines: (r: string, scope: GraphScope, start: number, generation: number | null) => ["repo", r, "lines", scope, start, generation] as const,
   commit: (r: string, oid: Oid) => ["repo", r, "commit", oid] as const,
   commitDiff: (r: string, oid: Oid, path: string) => ["repo", r, "commitDiff", oid, path] as const,
   workingDiff: (r: string, path: string, source: DiffSource) => ["repo", r, "workingDiff", path, source] as const,

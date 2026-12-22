@@ -3,18 +3,32 @@ import { offsetFromScroll, offsetToReveal, rowTop, scaledMetrics, scrollFromOffs
 
 export interface ScaledItem {
   index: number;
-  /** Top inside the spacer element, in px. */
+  /** Start inside the spacer element, in px along the scroll axis. */
   top: number;
 }
 
+interface Options {
+  count: number;
+  stride: number;
+  overscan: number;
+  el: HTMLElement | null;
+  axis?: "x" | "y";
+}
+
+const NOWHERE = { el: null as HTMLElement | null, top: 0, offset: 0 };
+
 /**
- * Fixed-row virtualization that keeps working past the browser's maximum element height
+ * Fixed-size virtualization that keeps working past the browser's maximum element size
  * (see lib/scaledScroll). Programmatic scrolls remember the exact real offset they asked for, so
  * keyboard navigation lands on whole rows even when one scroll pixel spans several rows.
  */
-export function useScaledList({ count, stride, overscan, el }: { count: number; stride: number; overscan: number; el: HTMLElement | null }) {
-  const [viewport, setViewport] = useState(0);
-  const [pos, setPos] = useState({ top: 0, offset: 0 });
+export function useScaledList({ count, stride, overscan, el, axis = "y" }: Options) {
+  const side = axis === "x" ? "scrollLeft" : "scrollTop";
+  // Measurements belong to one element: after a switch the old ones must not place the new list.
+  const [size, setSize] = useState({ el: null as HTMLElement | null, px: 0 });
+  const [placed, setPlaced] = useState(NOWHERE);
+  const viewport = size.el === el ? size.px : 0;
+  const pos = placed.el === el ? placed : NOWHERE;
   const intended = useRef<{ top: number; offset: number } | null>(null);
   const m = useMemo(() => scaledMetrics(count, stride, viewport), [count, stride, viewport]);
   const metrics = useRef(m);
@@ -22,28 +36,29 @@ export function useScaledList({ count, stride, overscan, el }: { count: number; 
 
   useLayoutEffect(() => {
     if (!el) return;
-    const measure = () => setViewport(el.clientHeight);
+    intended.current = null;
+    const measure = () => setSize({ el, px: axis === "x" ? el.clientWidth : el.clientHeight });
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [el]);
+  }, [el, axis]);
 
   useEffect(() => {
     if (!el) return;
     const onScroll = () => {
-      const top = el.scrollTop;
+      const top = el[side];
       const want = intended.current;
       if (want && Math.abs(want.top - top) < 1.5) {
-        setPos({ top, offset: want.offset });
+        setPlaced((p) => (p.el === el && p.top === top && p.offset === want.offset ? p : { el, top, offset: want.offset }));
         return;
       }
       intended.current = null;
-      setPos({ top, offset: offsetFromScroll(top, metrics.current) });
+      setPlaced({ el, top, offset: offsetFromScroll(top, metrics.current) });
     };
     el.addEventListener("scroll", onScroll, { passive: true });
     return () => el.removeEventListener("scroll", onScroll);
-  }, [el]);
+  }, [el, side]);
 
   const offset = Math.min(pos.offset, m.realMax);
   const { first, last } = visibleRows(offset, m, overscan);
@@ -56,13 +71,13 @@ export function useScaledList({ count, stride, overscan, el }: { count: number; 
       const mm = metrics.current;
       const next = offsetToReveal(index, Math.min(pos.offset, mm.realMax), mm, align);
       if (next === null) return;
-      el.scrollTop = scrollFromOffset(next, mm);
-      const top = el.scrollTop;
+      el[side] = scrollFromOffset(next, mm);
+      const top = el[side];
       intended.current = { top, offset: next };
-      setPos({ top, offset: next });
+      setPlaced({ el, top, offset: next });
     },
-    [el, pos.offset],
+    [el, side, pos.offset],
   );
 
-  return { items, totalSize: m.spacer, first: items[0]?.index ?? 0, last: items[items.length - 1]?.index ?? 0, scrollToIndex };
+  return { items, totalSize: m.spacer, viewport, offset, atEnd: offset >= m.realMax - 1, first: items[0]?.index ?? 0, last: items[items.length - 1]?.index ?? 0, scrollToIndex };
 }
