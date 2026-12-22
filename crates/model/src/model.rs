@@ -136,6 +136,72 @@ pub struct GraphChunk {
     pub generation: u64,
 }
 
+/// A commit in the horizontal graph.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct LineNode {
+    /// `BranchLine::id` this commit belongs to.
+    pub line: u32,
+    pub track: u32,
+    pub color: u16,
+    /// Row of the first parent; for the oldest commit of a line, the one it branched from.
+    pub older: Option<u32>,
+    /// Row of the next commit on the line; at its tip, the merge that took it.
+    pub newer: Option<u32>,
+}
+
+/// The commit a line branched from.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct LineFork {
+    pub row: u32,
+    pub oid: Oid,
+    pub short_oid: String,
+    pub summary: String,
+    pub track: u32,
+    /// Name of the line that holds the commit.
+    pub name: Option<String>,
+}
+
+/// One branch drawn on its own horizontal track. Rows count from the newest commit.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct BranchLine {
+    pub id: u32,
+    /// Short ref name, or the name in the merge message once the branch is gone.
+    pub name: Option<String>,
+    pub color: u16,
+    pub track: u32,
+    pub tip: u32,
+    pub root: u32,
+    /// Newest row the track is drawn to: the tip, or the last merge that took it.
+    pub end: u32,
+    pub fork: Option<LineFork>,
+}
+
+/// A merge of a parent other than the first.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct LineLink {
+    pub from_row: u32,
+    pub from_track: u32,
+    pub to_row: u32,
+    pub to_track: u32,
+    pub color: u16,
+    pub from_tip: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct LineChunk {
+    pub start: u32,
+    pub nodes: Vec<LineNode>,
+    pub lines: Vec<BranchLine>,
+    pub links: Vec<LineLink>,
+    pub total: u32,
+    pub generation: u64,
+}
+
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Hash, Default)]
 #[serde(rename_all = "camelCase")]
 pub enum GraphScope {

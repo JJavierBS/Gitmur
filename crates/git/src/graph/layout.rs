@@ -5,6 +5,7 @@ use gix::ObjectId;
 use gitmur_model::model::{GraphScope, Seg};
 use gitmur_model::{Error, Result};
 
+use super::lines::{Lines, NONE};
 use super::refset::{self, RefSet};
 use crate::repo::Repo;
 use crate::util::gix_err;
@@ -26,7 +27,10 @@ pub(crate) struct Layout {
     pub geom: Vec<Geom>,
     segs: Vec<Seg>,
     pub max_lanes: u16,
-    pub labels: HashMap<ObjectId, Vec<String>>,
+    pub refs: RefSet,
+    parent_off: Vec<u32>,
+    parent_rows: Vec<u32>,
+    pub lines: OnceLock<Lines>,
     pub search: OnceLock<Vec<String>>,
 }
 
@@ -41,8 +45,24 @@ impl Layout {
         &self.segs[g.lower_at as usize..g.end as usize]
     }
 
-    fn empty(labels: HashMap<ObjectId, Vec<String>>) -> Layout {
-        Layout { oids: vec![], index: HashMap::new(), geom: vec![], segs: vec![], max_lanes: 1, labels, search: OnceLock::new() }
+    /// Rows of a commit's parents, in order; `NONE` for one outside the layout.
+    pub fn parents(&self, row: u32) -> &[u32] {
+        &self.parent_rows[self.parent_off[row as usize] as usize..self.parent_off[row as usize + 1] as usize]
+    }
+
+    fn empty(refs: RefSet) -> Layout {
+        Layout {
+            oids: vec![],
+            index: HashMap::new(),
+            geom: vec![],
+            segs: vec![],
+            max_lanes: 1,
+            refs,
+            parent_off: vec![0],
+            parent_rows: vec![],
+            lines: OnceLock::new(),
+            search: OnceLock::new(),
+        }
     }
 }
 
@@ -62,7 +82,7 @@ pub(crate) fn build(repo: &Repo, scope: GraphScope) -> Result<Layout> {
     tips.sort();
     tips.dedup();
     if tips.is_empty() {
-        return Ok(Layout::empty(refs.labels));
+        return Ok(Layout::empty(refs));
     }
 
     let walk = g.rev_walk(tips).sorting(gix::revision::walk::Sorting::DateOrder).all().map_err(gix_err)?;
@@ -82,7 +102,14 @@ pub(crate) fn build(repo: &Repo, scope: GraphScope) -> Result<Layout> {
 
     let index: HashMap<ObjectId, u32> = oids.iter().enumerate().map(|(i, o)| (*o, i as u32)).collect();
     let (geom, segs, max_lanes) = lay_out(oids.len(), &parent_off, &parent_ids, &index, &oids, &refs);
-    Ok(Layout { oids, index, geom, segs, max_lanes, labels: refs.labels, search: OnceLock::new() })
+    let mut parent_rows = Vec::with_capacity(parent_ids.len());
+    for i in 0..oids.len() {
+        for id in &parent_ids[parent_off[i] as usize..parent_off[i + 1] as usize] {
+            // Skewed commit dates can list a parent above its child; such an edge has nowhere to go.
+            parent_rows.push(index.get(id).copied().filter(|p| *p > i as u32).unwrap_or(NONE));
+        }
+    }
+    Ok(Layout { oids, index, geom, segs, max_lanes, refs, parent_off, parent_rows, lines: OnceLock::new(), search: OnceLock::new() })
 }
 
 fn lay_out(
@@ -173,7 +200,7 @@ fn alloc(lanes: &mut Vec<Lane>) -> usize {
     }
 }
 
-fn build_mine(repo: &Repo, oids: Vec<ObjectId>, refs: RefSet) -> Result<Layout> {
+fn build_mine(repo: &Repo, oids: Vec<ObjectId>, mut refs: RefSet) -> Result<Layout> {
     let g = repo.local();
     let email = repo.git().run_raw(&["config", "user.email"])?.stdout.trim().to_lowercase();
     if email.is_empty() {
@@ -202,5 +229,9 @@ fn build_mine(repo: &Repo, oids: Vec<ObjectId>, refs: RefSet) -> Result<Layout> 
         geom.push(Geom { lane: 0, color: 0, upper_at, lower_at, end: segs.len() as u32 });
     }
     let index = keep.iter().enumerate().map(|(i, o)| (*o, i as u32)).collect();
-    Ok(Layout { oids: keep, index, geom, segs, max_lanes: 1, labels: refs.labels, search: OnceLock::new() })
+    // One chain of commits from many branches: naming it after any of them would be wrong.
+    refs.branches.clear();
+    let parent_off = (0..=n as u32).collect();
+    let parent_rows = (1..=n as u32).map(|p| if p == n as u32 { NONE } else { p }).collect();
+    Ok(Layout { oids: keep, index, geom, segs, max_lanes: 1, refs, parent_off, parent_rows, lines: OnceLock::new(), search: OnceLock::new() })
 }

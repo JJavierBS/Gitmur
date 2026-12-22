@@ -98,6 +98,7 @@ pub fn run() {
             commands::repo_info,
             commands::list_refs,
             commands::graph_chunk,
+            commands::graph_lines,
             commands::search_commits,
             commands::row_of_commit,
             commands::commit_detail,

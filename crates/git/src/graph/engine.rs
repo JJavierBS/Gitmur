@@ -2,11 +2,12 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use gitmur_model::model::{GraphChunk, GraphRow, GraphScope, Oid};
+use gitmur_model::model::{BranchLine, GraphChunk, GraphRow, GraphScope, LineChunk, LineFork, LineLink, LineNode, Oid};
 use gitmur_model::{Result};
 
 use super::layout::{self, Layout};
-use super::refset;
+use super::lines::{self, Lines, NONE};
+use super::refset::{self, BranchTip};
 use crate::repo::Repo;
 use crate::util::{gix_err, short};
 
@@ -58,10 +59,62 @@ impl GraphEngine {
                 color: geom.color,
                 upper: layout.upper(i).to_vec(),
                 lower: layout.lower(i).to_vec(),
-                refs: layout.labels.get(&oid).cloned().unwrap_or_default(),
+                refs: layout.refs.labels.get(&oid).cloned().unwrap_or_default(),
             });
         }
         Ok(GraphChunk { start: from as u32, rows, total, max_lanes: layout.max_lanes, generation })
+    }
+
+    /// Rows `start..start + count` laid out with one horizontal track per branch, with every line and
+    /// merge that crosses them.
+    pub fn lines(&self, repo: &Repo, scope: GraphScope, start: u32, count: u32) -> Result<LineChunk> {
+        let (layout, generation) = self.layout(repo, scope)?;
+        let total = layout.oids.len() as u32;
+        let built = layout.lines.get_or_init(|| lines::build(&layout, |b| entry_point(repo, &layout, b)));
+        let from = start.min(total);
+        let to = start.saturating_add(count).min(total);
+        let crosses = |newest: u32, oldest: u32| newest < to && oldest >= from;
+        let some = |row: u32| (row != NONE).then_some(row);
+        let owner = |row: u32| &built.lines[built.owner[row as usize] as usize];
+
+        let nodes = (from..to)
+            .map(|row| {
+                let line = owner(row);
+                let newer = some(built.newer[row as usize]).or(some(line.merge).filter(|_| line.tip == row));
+                LineNode { line: built.owner[row as usize], track: line.track, color: line.color, older: layout.parents(row).first().copied().and_then(some), newer }
+            })
+            .collect();
+        let mut branches = Vec::new();
+        for (id, line) in built.lines.iter().enumerate().filter(|(_, l)| crosses(l.end, l.start())) {
+            let fork = match some(line.fork) {
+                Some(row) => {
+                    let oid = layout.oids[row as usize].to_string();
+                    let base = owner(row);
+                    Some(LineFork { row, short_oid: short(&oid), oid, summary: summary_of(repo, &layout, row)?, track: base.track, name: name_of(repo, &layout, built, built.owner[row as usize])? })
+                }
+                None => None,
+            };
+            branches.push(BranchLine {
+                id: id as u32,
+                name: name_of(repo, &layout, built, id as u32)?,
+                color: line.color,
+                track: line.track,
+                tip: line.tip,
+                root: line.root,
+                end: line.end,
+                fork,
+            });
+        }
+        let links = built
+            .links
+            .iter()
+            .filter(|l| crosses(l.to, l.from))
+            .map(|l| {
+                let line = owner(l.from);
+                LineLink { from_row: l.from, from_track: line.track, to_row: l.to, to_track: owner(l.to).track, color: line.color, from_tip: line.tip == l.from }
+            })
+            .collect();
+        Ok(LineChunk { start: from, nodes, lines: branches, links, total, generation })
     }
 
     pub fn search(&self, repo: &Repo, scope: GraphScope, query: &str, limit: u32) -> Result<Vec<(u32, Oid)>> {
@@ -126,6 +179,35 @@ impl GraphEngine {
         state.layouts[slot(scope)] = Some(built.clone());
         Ok((built, state.generation))
     }
+}
+
+fn summary_of(repo: &Repo, layout: &Layout, row: u32) -> Result<String> {
+    let g = repo.local();
+    let commit = g.find_commit(layout.oids[row as usize]).map_err(gix_err)?;
+    Ok(commit.decode().map_err(gix_err)?.message().summary().to_string())
+}
+
+fn name_of(repo: &Repo, layout: &Layout, built: &Lines, id: u32) -> Result<Option<String>> {
+    let line = &built.lines[id as usize];
+    if line.name.is_some() || line.merge == NONE {
+        return Ok(line.name.clone());
+    }
+    Ok(lines::merged_branch(&summary_of(repo, layout, line.merge)?))
+}
+
+/// First commit of the layout on the first-parent chain of a branch whose tip is outside it, such as
+/// a trunk that moved on while only the current branch is shown.
+fn entry_point(repo: &Repo, layout: &Layout, branch: &BranchTip) -> Option<gix::ObjectId> {
+    const MAX_STEPS: usize = 10_000;
+    let g = repo.local();
+    let mut id = branch.id;
+    for _ in 0..MAX_STEPS {
+        if layout.index.contains_key(&id) {
+            return Some(id);
+        }
+        id = g.find_commit(id).ok()?.parent_ids().next()?.detach();
+    }
+    None
 }
 
 /// Lowercased "summary / author name / email" per row, decoded in parallel.

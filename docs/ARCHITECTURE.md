@@ -58,6 +58,7 @@ pub struct GraphEngine;                // Send + Sync; caches layouts per (repo,
 impl GraphEngine {
     pub fn new() -> Self;
     pub fn chunk(&self, repo: &Repo, scope: GraphScope, start: u32, count: u32) -> Result<GraphChunk>;
+    pub fn lines(&self, repo: &Repo, scope: GraphScope, start: u32, count: u32) -> Result<LineChunk>;  // one track per branch, with where each one forked
     pub fn search(&self, repo: &Repo, scope: GraphScope, query: &str, limit: u32) -> Result<Vec<(u32, Oid)>>;
     pub fn row_of(&self, repo: &Repo, scope: GraphScope, oid: &str) -> Result<Option<u32>>;
     pub fn invalidate(&self, repo: &Repo);

@@ -113,6 +113,12 @@ pub async fn graph_chunk(state: St<'_>, repo: String, scope: GraphScope, start: 
     blocking(move || s.graph.chunk(&s.repo(&repo)?, scope, start, count)).await
 }
 
+#[tauri::command]
+pub async fn graph_lines(state: St<'_>, repo: String, scope: GraphScope, start: u32, count: u32) -> Result<LineChunk> {
+    let s = state.inner().clone();
+    blocking(move || s.graph.lines(&s.repo(&repo)?, scope, start, count)).await
+}
+
 #[derive(Serialize)]
 pub struct SearchHit {
     row: u32,

@@ -7,7 +7,16 @@ use gitmur_model::Result;
 use crate::forge::BranchColors;
 use crate::util::gix_err;
 
+pub(crate) struct BranchTip {
+    pub id: ObjectId,
+    /// Without the remote prefix.
+    pub name: String,
+    pub short: String,
+    pub remote: bool,
+}
+
 pub(crate) struct RefSet {
+    pub branches: Vec<BranchTip>,
     /// Commit tips of branches, remotes and tags (HEAD excluded).
     pub tips: Vec<ObjectId>,
     pub head: Option<ObjectId>,
@@ -45,6 +54,7 @@ pub(crate) fn collect(g: &gix::Repository) -> Result<RefSet> {
     let mut ranked: HashMap<ObjectId, Vec<(u8, String)>> = HashMap::new();
     let mut named: HashMap<ObjectId, Vec<(u8, String)>> = HashMap::new();
     let mut locals: Vec<String> = Vec::new();
+    let mut branches: Vec<BranchTip> = Vec::new();
     let platform = g.references().map_err(gix_err)?;
     for r in platform.all().map_err(gix_err)? {
         let mut r = r.map_err(gix_err)?;
@@ -70,6 +80,7 @@ pub(crate) fn collect(g: &gix::Repository) -> Result<RefSet> {
             if rank == 1 {
                 locals.push(b.clone());
             }
+            branches.push(BranchTip { id, name: b.clone(), short: short.clone(), remote: rank == 2 });
             named.entry(id).or_default().push((rank, b));
         }
         ranked.entry(id).or_default().push((rank, short));
@@ -91,5 +102,5 @@ pub(crate) fn collect(g: &gix::Repository) -> Result<RefSet> {
         .into_iter()
         .filter_map(|(id, v)| v.into_iter().map(|(rank, name)| (rank, palette.of(&name) != 0, name)).min().map(|(_, _, name)| (id, palette.of(&name))))
         .collect();
-    Ok(RefSet { tips, head, labels, colors, palette })
+    Ok(RefSet { branches, tips, head, labels, colors, palette })
 }

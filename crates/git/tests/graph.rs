@@ -3,7 +3,7 @@ mod common;
 use common::Fixture;
 use std::collections::HashSet;
 use gitmur_git::GraphEngine;
-use gitmur_model::model::{GraphChunk, GraphScope};
+use gitmur_model::model::{BranchLine, GraphChunk, GraphScope, LineChunk};
 
 fn all(f: &Fixture, scope: GraphScope) -> GraphChunk {
     GraphEngine::new().chunk(&f.repo(), scope, 0, 10_000).unwrap()
@@ -243,5 +243,117 @@ fn bench_graph_50k() {
         let t4 = std::time::Instant::now();
         let _ = engine.chunk(&repo, GraphScope::All, 100, 200).unwrap();
         println!("[{label}] warm chunk (incl. ref fingerprint) = {:?}", t4.elapsed());
+        for state in ["cold", "warm"] {
+            let t = std::time::Instant::now();
+            let c = engine.lines(&repo, GraphScope::All, 400, 800).unwrap();
+            println!("[{label}] {state} lines = {:?} ({} in window)", t.elapsed(), c.lines.len());
+        }
     }
+}
+
+fn lines_of(f: &Fixture, scope: GraphScope) -> LineChunk {
+    GraphEngine::new().lines(&f.repo(), scope, 0, 10_000).unwrap()
+}
+
+fn line<'a>(c: &'a LineChunk, name: &str) -> &'a BranchLine {
+    c.lines.iter().find(|l| l.name.as_deref() == Some(name)).unwrap_or_else(|| panic!("no line {name}: {:?}", c.lines))
+}
+
+fn origin(c: &LineChunk, name: &str) -> (String, String) {
+    let fork = line(c, name).fork.as_ref().unwrap();
+    (fork.name.clone().unwrap(), fork.summary.clone())
+}
+
+fn from(name: &str, summary: &str) -> (String, String) {
+    (name.into(), summary.into())
+}
+
+#[test]
+fn lines_tell_the_branch_and_commit_each_one_starts_from() {
+    let f = Fixture::new();
+    f.commit("base");
+    f.git(&["checkout", "-q", "-b", "develop"]);
+    f.commit("dev1");
+    f.git(&["checkout", "-q", "-b", "feature/x"]);
+    f.commit("feat1");
+    f.git(&["checkout", "-q", "-b", "feature/stacked"]);
+    f.commit("stacked1");
+    f.git(&["checkout", "-q", "develop"]);
+    f.commit("dev2");
+    f.git(&["checkout", "-q", "main"]);
+    f.commit("main1");
+
+    let c = lines_of(&f, GraphScope::All);
+    let main = line(&c, "main");
+    assert_eq!((main.track, main.color, main.fork.is_none()), (0, 0, true));
+    assert_eq!(origin(&c, "develop"), from("main", "base"));
+    assert_eq!(origin(&c, "feature/x"), from("develop", "dev1"));
+    assert_eq!(origin(&c, "feature/stacked"), from("feature/x", "feat1"));
+    let tracks: HashSet<u32> = c.lines.iter().map(|l| l.track).collect();
+    assert_eq!(tracks.len(), 4, "lines that overlap in time never share a track");
+}
+
+#[test]
+fn a_merged_and_deleted_branch_keeps_its_name_and_origin() {
+    let f = Fixture::new();
+    f.commit("base");
+    f.git(&["checkout", "-q", "-b", "fix/gone"]);
+    f.commit("fix1");
+    f.git(&["checkout", "-q", "main"]);
+    f.commit("main1");
+    f.git(&["merge", "-q", "--no-ff", "--no-edit", "fix/gone"]);
+    f.git(&["branch", "-q", "-D", "fix/gone"]);
+
+    let c = lines_of(&f, GraphScope::All);
+    assert_eq!(origin(&c, "fix/gone"), from("main", "base"));
+    let gone = line(&c, "fix/gone");
+    assert_eq!((gone.end, gone.tip), (0, gone.root), "the track runs until the merge");
+    assert_eq!(c.links.len(), 1);
+    assert!(c.links[0].from_tip && c.links[0].to_track == 0);
+    assert_eq!(c.nodes[gone.tip as usize].newer, Some(0));
+}
+
+#[test]
+fn current_scope_still_knows_a_trunk_that_moved_on() {
+    let f = Fixture::new();
+    f.commit("base");
+    f.git(&["checkout", "-q", "-b", "feature/x"]);
+    f.commit("feat1");
+    f.git(&["checkout", "-q", "main"]);
+    f.commit("main1");
+    f.git(&["checkout", "-q", "feature/x"]);
+    let c = lines_of(&f, GraphScope::Current);
+    assert_eq!(c.total, 2);
+    assert_eq!(origin(&c, "feature/x"), from("main", "base"));
+}
+
+#[test]
+fn lines_of_mine_empty_and_partial_windows() {
+    let f = Fixture::new();
+    assert_eq!(lines_of(&f, GraphScope::All).total, 0);
+    f.commit("base");
+    f.git(&["checkout", "-q", "-b", "side"]);
+    f.commit("side1");
+    f.git(&["checkout", "-q", "main"]);
+    for i in 0..10 {
+        f.commit(&format!("m{i}"));
+    }
+    let mine = lines_of(&f, GraphScope::Mine);
+    assert_eq!((mine.lines.len(), mine.nodes.len()), (1, 11), "mine follows HEAD only");
+    assert!(mine.lines[0].name.is_none() && mine.lines[0].fork.is_none());
+
+    let recent = GraphEngine::new().lines(&f.repo(), GraphScope::All, 0, 3).unwrap();
+    assert_eq!((recent.nodes.len(), recent.lines.len()), (3, 1), "a line outside the window is left out");
+}
+
+#[test]
+fn a_local_branch_behind_its_remote_shares_one_line() {
+    let f = Fixture::new();
+    f.commit("one");
+    let two = f.commit("two");
+    f.git(&["update-ref", "refs/remotes/origin/main", &two]);
+    f.git(&["reset", "-q", "--hard", "HEAD~1"]);
+    let c = lines_of(&f, GraphScope::All);
+    assert_eq!(c.lines.len(), 1);
+    assert_eq!(c.lines[0].name.as_deref(), Some("main"));
 }
