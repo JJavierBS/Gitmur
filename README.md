@@ -7,7 +7,7 @@
 **A desktop git client where every branch is a line, and the one you are on colors everything.**
 
 <a href="https://github.com/JJavierBS/Gitmur/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/JJavierBS/Gitmur/ci.yml?branch=main&label=CI&labelColor=1D1824" alt="CI status"></a>
-<a href="#install"><img src="https://img.shields.io/badge/version-0.1.0-FFCA23?labelColor=1D1824" alt="Version 0.1.0"></a>
+<a href="https://github.com/JJavierBS/Gitmur/releases/latest"><img src="https://img.shields.io/github/v/release/JJavierBS/Gitmur?label=version&color=FFCA23&labelColor=1D1824" alt="Latest version"></a>
 <a href="#install"><img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux-14D3F7?labelColor=1D1824" alt="macOS and Linux"></a>
 <a href="#light-and-fast"><img src="https://img.shields.io/badge/package-6%20MB-72FED7?labelColor=1D1824" alt="6 MB package"></a>
 <a href="#light-and-fast"><img src="https://img.shields.io/badge/memory-200%20MB-B6FB3A?labelColor=1D1824" alt="200 MB of memory"></a>
@@ -133,9 +133,8 @@ shortened.</sub>
 curl -fsSL https://raw.githubusercontent.com/JJavierBS/Gitmur/main/install.sh | sh
 ```
 
-It downloads the [latest release](https://github.com/JJavierBS/Gitmur/releases/latest) and installs the package
-for your system: `.deb` or `.rpm` on Linux (x86_64), an AppImage in `~/.local/bin` where neither is used, and
-the app on macOS. Run it again to update. [Read the script](install.sh) first if you like.
+On macOS and Linux (x86_64). Run it again to update, or pick a package from the
+[latest release](https://github.com/JJavierBS/Gitmur/releases/latest).
 
 ### Build it yourself
 
