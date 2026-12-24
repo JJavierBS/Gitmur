@@ -325,6 +325,9 @@ Cards on a four-column board, colored by source branch.
 - **Selected:** a ring in the branch color. On a filled card, an ink ring inside it. Selection never fills a card.
 - **Hover:** a stronger tint and a 2px lift.
 
+### Issue Cards
+The pull request card, smaller, on a board with one column per status. A card takes the color of its branch, or of the pull request that closes it; without either it stays panel plum. Issue cards are never filled. Columns scroll on their own, and while a card is dragged the columns that can take it lift one tone and the one under it gets a live ring. The issue opens in the dock beside the board.
+
 ### Inputs / Fields
 - **Style:** a well with 10px corners and a 1.5px inset outline; multi-line review fields have 14px corners. Search fields are capsules.
 - **Focus:** the outline becomes 2px in the live color, and the caret matches.

@@ -110,7 +110,7 @@ function AddAccount({ kind, existing }: { kind: ForgeKind; existing: boolean }) 
         <p className="add-help">
           {bb
             ? "Create an API token in your Atlassian account under Security, API tokens, with read and write scopes for repositories and pull requests. Bitbucket signs in with your Atlassian email plus that token."
-            : "Create a fine-grained or classic personal access token on GitHub under Settings, Developer settings, with access to repository contents, pull requests and issues."}
+            : "Create a fine-grained or classic personal access token on GitHub under Settings, Developer settings, with access to repository contents, pull requests and issues. Add access to projects to move issues on a GitHub project board."}
         </p>
         {bb && (
           <label className="field">

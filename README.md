@@ -189,6 +189,8 @@ On macOS, `Cmd` takes the place of `Ctrl`.
 | `←` `→` | Along the branch, in the horizontal graph |
 | `E` | Edit the open file |
 | `Q` | Ask your agent about it |
+| `V` | Issues as a board or a list |
+| `Shift+←` `Shift+→` | Move the selected issue to another column |
 | `S` | Stage the hunk or line |
 | `Ctrl+Enter` | Commit |
 | `Ctrl+Z` | Undo the last operation |
@@ -200,6 +202,16 @@ On macOS, `Cmd` takes the place of `Ctrl`.
 No sign-in. Add a GitHub token or a Bitbucket API token (with your Atlassian email) in Settings,
 or import the GitHub CLI login. Tokens are stored in the OS keychain (macOS Keychain, Linux
 Secret Service). Local git works fully offline; PR and issue lists fall back to a local cache.
+
+## Issue board
+
+Issues open as a board. When the repository's issues are in a GitHub project, its Status options are the
+columns, and moving a card changes the status on GitHub. This needs a token with access to Projects
+(the `project` scope); with the GitHub CLI, run `gh auth refresh -s project` and import the login again.
+
+Without a project the status is worked out: Backlog, To do (assigned or in a milestone), In progress (a
+local branch or a draft pull request), In review (an open pull request that closes the issue) and Done.
+There, moving a card to In progress starts its branch, and moving it to Done closes the issue.
 
 ## Editing files
 

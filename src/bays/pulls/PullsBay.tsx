@@ -40,7 +40,7 @@ export let boardColumns: string[][] = [];
 const reduced = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** FLIP across the whole board: a strip that changes column or rank glides from where it was. */
-function useBoardFlip(container: React.RefObject<HTMLElement | null>, signature: string) {
+export function useBoardFlip(container: React.RefObject<HTMLElement | null>, signature: string) {
   const last = useRef(new Map<string, DOMRect>());
   useLayoutEffect(() => {
     const el = container.current;

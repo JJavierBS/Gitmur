@@ -30,3 +30,19 @@
 .work-actions { display: flex; gap: 6px; }
 .issue-row.sel .num { color: inherit; }
 .issue-row.sel .label-chip { background: var(--on-color); color: color-mix(in oklab, var(--label) 55%, #fff); }
+
+/* board: columns scroll on their own so every one stays a full-height drop target */
+.bay-grid.issues-board-grid { grid-template-columns: minmax(0, 1fr); }
+.bay-grid.issues-board-grid.with-dock { grid-template-columns: minmax(0, 1fr) var(--dock-w); }
+.issue-board { flex: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(228px, 1fr); grid-template-rows: minmax(0, 1fr); column-gap: 8px; overflow-x: auto; overflow-y: hidden; outline-offset: -2px; border-radius: var(--r-l); }
+.issue-col { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 6px 4px 0; border-radius: var(--r-l); transition: background var(--t) var(--ease); }
+.issue-col.can-drop { background: color-mix(in srgb, var(--surface) 55%, transparent); }
+.issue-col.drop-over { background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--live); }
+.issue-col-cards { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 2px 12px; }
+.strip.issue-strip { padding: 12px 14px; }
+.strip.issue-strip.no-branch, .strip.issue-strip.no-branch.sel { background: var(--surface); }
+.strip.issue-strip.no-branch:not(.sel):hover { background: var(--surface-2); }
+.strip.issue-strip.no-branch .pr-num { color: var(--ink-mute); }
+.strip.issue-strip.no-branch.sel { box-shadow: inset 0 0 0 2.5px var(--live); }
+.issue-card-labels { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.issue-pull { display: inline-flex; align-items: center; gap: 4px; flex: none; font-weight: 600; }

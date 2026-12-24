@@ -104,6 +104,8 @@ export const api = {
     threadId: string | null,
   ) => call<T.Comment>("pr_comment", { repo, forge, number, body, path, line, threadId }),
   listIssues: (repo: string, filter: T.IssueFilter) => call<T.Cached<T.Issue[]>>("list_issues", { repo, filter }),
+  issueBoard: (repo: string) => call<T.Cached<T.IssueBoard[]>>("issue_board", { repo }),
+  moveIssue: (repo: string, forge: T.ForgeKind, to: T.BoardMove) => call<void>("move_issue", { repo, forge, to }),
   issueDetail: (repo: string, forge: T.ForgeKind, number: number) => call<T.IssueDetail>("issue_detail", { repo, forge, number }),
   issueComment: (repo: string, forge: T.ForgeKind, number: number, body: string) =>
     call<T.Comment>("issue_comment", { repo, forge, number, body }),

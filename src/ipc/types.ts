@@ -493,6 +493,58 @@ export interface IssueFilter {
   search: string | null;
 }
 
+export interface BoardStatus {
+  id: string;
+  name: string;
+}
+
+export interface BoardProject {
+  id: string;
+  title: string;
+  url: string;
+  canEdit: boolean;
+  statusField: string;
+  statuses: BoardStatus[];
+}
+
+export interface BoardPull {
+  number: number;
+  title: string;
+  url: string;
+  draft: boolean;
+  branch: string;
+}
+
+export interface BoardPlacement {
+  project: string;
+  item: string;
+  status: string | null;
+}
+
+export interface BoardCard {
+  issue: Issue;
+  nodeId: string | null;
+  pull: BoardPull | null;
+  placements: BoardPlacement[];
+}
+
+export interface IssueBoard {
+  forge: ForgeKind;
+  projects: BoardProject[];
+  cards: BoardCard[];
+  openTotal: number;
+  /** False when the token may not read GitHub Projects. */
+  projectAccess: boolean;
+}
+
+export interface BoardMove {
+  project: string;
+  statusField: string;
+  nodeId: string;
+  item: string | null;
+  status: string | null;
+}
+
 export type PrFilter = "involvesMe" | "open" | "merged";
 
 export interface Cached<T> {

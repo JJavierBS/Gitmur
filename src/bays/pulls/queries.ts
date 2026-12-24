@@ -14,6 +14,7 @@ export const forgeKeys = {
   pr: (repo: string, forge: ForgeKind, n: number) => ["forge", repo, "pr", forge, n] as const,
   prDiff: (repo: string, forge: ForgeKind, n: number) => ["forge", repo, "prDiff", forge, n] as const,
   issues: (repo: string, filter: IssueFilter) => ["forge", repo, "issues", filter] as const,
+  issueBoard: (repo: string) => ["forge", repo, "issues", "board"] as const,
   issue: (repo: string, forge: ForgeKind, n: number) => ["forge", repo, "issue", forge, n] as const,
 };
 
@@ -40,6 +41,11 @@ export function usePrDiff(repo: string, forge: ForgeKind, n: number) {
 export function useIssueList(repo: string, filter: IssueFilter, enabled = true) {
   const interval = useRefetchInterval();
   return useQuery({ queryKey: forgeKeys.issues(repo, filter), queryFn: () => api.listIssues(repo, filter), staleTime: 60_000, refetchInterval: interval, enabled, ...noRetry });
+}
+
+export function useIssueBoard(repo: string) {
+  const interval = useRefetchInterval();
+  return useQuery({ queryKey: forgeKeys.issueBoard(repo), queryFn: () => api.issueBoard(repo), staleTime: 60_000, refetchInterval: interval, ...noRetry });
 }
 
 export function useIssueDetail(repo: string, forge: ForgeKind | null, n: number | null) {

@@ -80,7 +80,7 @@ const host: MockHost = { repo: (p) => repos.get(normalize(p)) ?? null, emit };
 
 const FORGE_COMMANDS = new Set([
   "accounts", "set_token", "remove_account", "import_gh_cli", "list_prs", "pr_detail", "pr_diff", "mark_pr_seen",
-  "submit_review", "pr_comment", "list_issues", "issue_detail", "issue_comment", "set_issue_state",
+  "submit_review", "pr_comment", "list_issues", "issue_board", "move_issue", "issue_detail", "issue_comment", "set_issue_state",
 ]);
 
 let customChange: T.GitmurChange | null = null;

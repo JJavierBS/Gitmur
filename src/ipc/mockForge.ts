@@ -18,7 +18,7 @@ const REPO = "tauri-git-client";
 const ME: Record<T.ForgeKind, string> = { github: "alexm", bitbucket: "alex.moreno" };
 const FORGE_NAME: Record<T.ForgeKind, string> = { github: "GitHub", bitbucket: "Bitbucket" };
 
-/** `?forge=` flags for screenshots and manual checks: both, none, stale, error. */
+/** `?forge=` flags for screenshots and manual checks: both, none, stale, error, project. */
 function flags(): Set<string> {
   try {
     return new Set((new URLSearchParams(globalThis.location?.search ?? "").get("forge") ?? "").split(",").filter(Boolean));
@@ -715,6 +715,7 @@ interface DemoIssue {
   body: string;
   comments: T.Comment[];
   link?: string;
+  pull?: T.BoardPull;
 }
 
 const L = {
@@ -753,8 +754,14 @@ function seedIssues(): DemoIssue[] {
     }),
     gh(240, "Bitbucket: draft PRs not shown", [L.forge, L.bitbucket], [ME.github], "jordi", 3, "Draft pull requests on Bitbucket Cloud never show up in the Draft column. The API returns them with `draft: true` since March.", { link: "feat/bb-pipelines", milestone: "0.5" }),
     gh(237, "Undo for cherry-pick", [L.safety], [ME.github], "marc", 4, "Cherry-picks are journaled but the rail says they cannot be undone. They should restore the branch like a reset does."),
-    gh(233, "Respect core.hooksPath when committing", [L.git], ["marc"], "lucia", 5, "Hooks under a custom `core.hooksPath` are skipped by the commit composer.", { comments: [comment("marc", "Fixed in #214, waiting for the release.", 2 * H)] }),
-    gh(230, "Palette: show shortcut next to every action", [L.keyboard], ["lucia"], "ana", 8, "Some actions only show their shortcut in the shortcuts sheet. The palette row should always show it.", { link: "feat/palette-recency" }),
+    gh(233, "Respect core.hooksPath when committing", [L.git], ["marc"], "lucia", 5, "Hooks under a custom `core.hooksPath` are skipped by the commit composer.", {
+      comments: [comment("marc", "Fixed in #214, waiting for the release.", 2 * H)],
+      pull: { number: 214, title: "Respect core.hooksPath when committing", url: `https://github.com/${OWNER}/${REPO}/pull/214`, draft: false, branch: "fix/hooks-path" },
+    }),
+    gh(230, "Palette: show shortcut next to every action", [L.keyboard], ["lucia"], "ana", 8, "Some actions only show their shortcut in the shortcuts sheet. The palette row should always show it.", {
+      link: "feat/palette-recency",
+      pull: { number: 226, title: "Command palette: rank by recency", url: `https://github.com/${OWNER}/${REPO}/pull/226`, draft: false, branch: "feat/palette-recency" },
+    }),
     gh(221, "AppImage: tray icon missing on GNOME", [L.linux], ["jordi"], "jordi", 9, "GNOME needs the AppIndicator extension; we should say so instead of failing silently."),
     gh(218, "Large diffs (>5 MB) freeze the viewer", [L.perf], ["ana"], "marc", 14, "Opening a 6 MB lockfile diff blocks the UI for several seconds. The guard should kick in before parsing.", { milestone: "0.5" }),
     gh(214, "Signed commits: show GPG / SSH status", [L.git], [], "lucia", 15, "The commit dock could show whether a commit is signed and by whom."),
@@ -844,6 +851,40 @@ function listIssues(repo: string, filter: T.IssueFilter, host: MockHost): T.Cach
   return { items, fetchedAt: now() - 2 * M, stale: false, error: null };
 }
 
+const DEMO_PROJECT: T.BoardProject = {
+  id: "P1",
+  title: "Gitmur roadmap",
+  url: `https://github.com/orgs/${OWNER}/projects/1`,
+  canEdit: true,
+  statusField: "F1",
+  statuses: ["Backlog", "Ready", "In progress", "In review", "Done"].map((name) => ({ id: name.toLowerCase(), name })),
+};
+const seedStatuses = () => new Map<number, string | null>([[244, "in progress"], [240, "in progress"], [237, "ready"], [233, "in review"], [230, "in review"], [221, "backlog"], [218, "ready"], [209, "backlog"], [205, "done"], [201, "done"]]);
+let statuses = seedStatuses();
+
+function issueBoard(repo: string, host: MockHost): T.Cached<T.IssueBoard[]> {
+  if (!accounts.length) fail("noAccount", "Connect a GitHub or Bitbucket account to load issues.");
+  const locals = localBranches(repo, host);
+  const withProject = flags().has("project");
+  const items = accounts.map((a): T.IssueBoard => {
+    const mine = issues.filter((i) => i.forge === a.kind).sort((x, y) => y.updatedAt - x.updatedAt);
+    return {
+      forge: a.kind,
+      projects: withProject && a.kind === "github" ? [DEMO_PROJECT] : [],
+      openTotal: mine.filter((i) => i.state === "open").length,
+      projectAccess: true,
+      cards: mine.map((i) => ({
+        issue: toIssue(i, locals),
+        nodeId: `I${i.number}`,
+        pull: i.pull ?? null,
+        placements: withProject && i.forge === "github" && statuses.has(i.number) ? [{ project: "P1", item: `IT${i.number}`, status: statuses.get(i.number) ?? null }] : [],
+      })),
+    };
+  });
+  const stale = flags().has("stale");
+  return { items, fetchedAt: now() - (stale ? 12 : 2) * M, stale, error: stale ? "network: could not reach api.github.com" : null };
+}
+
 // accounts
 
 async function setToken(kind: T.ForgeKind, username: string, token: string): Promise<T.Account> {
@@ -912,6 +953,15 @@ async function run(cmd: string, a: Record<string, unknown>, host: MockHost): Pro
     case "list_issues":
       await sleep(160);
       return listIssues(repo, a.filter as T.IssueFilter, host);
+    case "issue_board":
+      await sleep(160);
+      return issueBoard(repo, host);
+    case "move_issue": {
+      await sleep(200);
+      const to = a.to as T.BoardMove;
+      statuses.set(Number(to.nodeId.slice(1)), to.status);
+      return undefined;
+    }
     case "issue_detail": {
       await sleep(100);
       const i = findIssue(forge, number);
@@ -947,6 +997,7 @@ export function resetForgeDemo() {
   initAccounts();
   prs = seedPrs();
   issues = seedIssues();
+  statuses = seedStatuses();
   diffCache.clear();
   pendingMerges.clear();
   evolved = false;
