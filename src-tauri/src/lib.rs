@@ -145,6 +145,8 @@ pub fn run() {
             commands::submit_review,
             commands::pr_comment,
             commands::list_issues,
+            commands::issue_board,
+            commands::move_issue,
             commands::issue_detail,
             commands::issue_comment,
             commands::set_issue_state,

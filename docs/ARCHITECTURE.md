@@ -100,6 +100,8 @@ impl Forges {
     list_prs(&ForgeRepo, PrFilter) -> Cached<Vec<PullRequest>>      // falls back to cache when offline (stale = true)
     pr_detail, pr_diff -> Vec<FileDiff>, mark_pr_seen, submit_review, pr_comment, merge_pr(&ForgeRepo, number, MergeMethod, delete_branch)
     list_issues(&ForgeRepo, &IssueFilter, local_branches: &[String]) -> Cached<Vec<Issue>>
+    issue_board(&ForgeRepo, local_branches) -> Cached<Vec<IssueBoard>>   // GitHub Projects status, or none without the project scope
+    move_issue(&ForgeRepo, &BoardMove)                                   // writes the project's Status field
     issue_detail, issue_comment, set_issue_state
 }
 pub fn suggest_branch_name(issue: &Issue) -> String;   // fix/244-graph-jumps-on-resize

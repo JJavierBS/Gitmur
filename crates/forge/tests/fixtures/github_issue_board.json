@@ -1,0 +1,15 @@
+{"data":{"repository":{
+  "projectsV2":{"nodes":[
+    {"id":"P1","title":"Roadmap","url":"https://github.com/users/octo/projects/1","closed":false,"viewerCanUpdate":true,"field":{"id":"F1","options":[{"id":"o1","name":"Backlog"},{"id":"o2","name":"In Progress"},{"id":"o3","name":"Done"}]}},
+    {"id":"P2","title":"Old","url":"u","closed":true,"viewerCanUpdate":true,"field":{"id":"F2","options":[{"id":"x","name":"Todo"}]}},
+    {"id":"P3","title":"Status is text","url":"u","closed":false,"viewerCanUpdate":true,"field":{}},
+    null]},
+  "open":{"totalCount":140,"nodes":[
+    {"id":"I244","number":244,"title":"Graph jumps on resize","state":"OPEN","url":"https://github.com/acme/widgets/issues/244","createdAt":"2026-02-01T00:00:00Z","updatedAt":"2026-02-02T00:00:00Z","author":{"login":"mona"},"milestone":{"title":"v0.4"},"comments":{"totalCount":2},"labels":{"nodes":[{"name":"bug","color":"d73a4a"}]},"assignees":{"nodes":[{"login":"octo"}]},
+     "closedByPullRequestsReferences":{"nodes":[{"number":300,"title":"Try","url":"u300","isDraft":true,"state":"OPEN","headRefName":"try"},{"number":301,"title":"Fix the jump","url":"u301","isDraft":false,"state":"OPEN","headRefName":"fix/244"}]},
+     "projectItems":{"nodes":[{"id":"IT1","project":{"id":"P1","title":"Roadmap","url":"u","closed":false,"viewerCanUpdate":true,"field":{"id":"F1","options":[{"id":"o1","name":"Backlog"}]}},"fieldValueByName":{"optionId":"o2"}}]}},
+    {"id":"I250","number":250,"title":"Add dark mode","state":"OPEN","url":"y","createdAt":"2026-02-03T00:00:00Z","updatedAt":"2026-02-03T00:00:00Z","author":null,"milestone":null,"comments":{"totalCount":0},"labels":{"nodes":[]},"assignees":{"nodes":[]},"closedByPullRequestsReferences":{"nodes":[]},
+     "projectItems":{"nodes":[{"id":"IT2","project":{"id":"P4","title":"Org board","url":"u","closed":false,"viewerCanUpdate":false,"field":{"id":"F4","options":[{"id":"z","name":"Next"}]}},"fieldValueByName":null}]}}]},
+  "closed":{"nodes":[
+    {"id":"I200","number":200,"title":"Shipped","state":"CLOSED","url":"z","createdAt":"2026-01-01T00:00:00Z","updatedAt":"2026-01-02T00:00:00Z","author":{"login":"octo"},"milestone":null,"comments":{"totalCount":0},"labels":{"nodes":[]},"assignees":{"nodes":[]},"closedByPullRequestsReferences":{"nodes":[]},"projectItems":{"nodes":[]}}]}
+}}}

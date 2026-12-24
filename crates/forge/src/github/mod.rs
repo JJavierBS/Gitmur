@@ -1,5 +1,6 @@
 //! GitHub client: GraphQL for PR list/detail, REST for writes, issues and diffs.
 
+mod board;
 mod gql;
 pub mod map;
 

@@ -496,6 +496,23 @@ pub async fn list_issues(state: St<'_>, repo: String, filter: IssueFilter) -> Re
 }
 
 #[tauri::command]
+pub async fn issue_board(state: St<'_>, repo: String) -> Result<Cached<Vec<IssueBoard>>> {
+    let targets = forge_ctx::all(&remotes(&state, &repo).await?);
+    let branches = local_branches(&state, &repo).await?;
+    let mut parts = Vec::new();
+    for t in &targets {
+        parts.push(state.forges.issue_board(t, &branches).await);
+    }
+    forge_ctx::merge_cached(parts)
+}
+
+#[tauri::command]
+pub async fn move_issue(state: St<'_>, repo: String, forge: ForgeKind, to: BoardMove) -> Result<()> {
+    let t = forge_repo(&state, &repo, forge).await?;
+    state.forges.move_issue(&t, &to).await
+}
+
+#[tauri::command]
 pub async fn issue_detail(state: St<'_>, repo: String, forge: ForgeKind, number: u64) -> Result<IssueDetail> {
     let t = forge_repo(&state, &repo, forge).await?;
     let branches = local_branches(&state, &repo).await?;

@@ -359,6 +359,46 @@ impl Forges {
         Ok(result)
     }
 
+    /// A single board, wrapped in a list so boards of several forges merge like other lists.
+    pub async fn issue_board(&self, repo: &ForgeRepo, local_branches: &[String]) -> Result<Cached<Vec<IssueBoard>>> {
+        let key = Self::cache_key(repo, "issue_board", "");
+        let fetch = async {
+            match self.client(repo.kind).await? {
+                Client::Github(c) => Ok((vec![c.issue_board(repo, local_branches).await?], None)),
+                Client::Bitbucket(c) => {
+                    let mut filter =
+                        IssueFilter { state: IssueState::Open, assigned_to_me: false, label: None, search: None };
+                    let (mut issues, note) = c.list_issues(repo, &filter, local_branches).await?;
+                    let open_total = issues.len() as u32;
+                    if note.is_none() {
+                        filter.state = IssueState::Closed;
+                        issues.extend(c.list_issues(repo, &filter, local_branches).await?.0);
+                    }
+                    let cards = issues
+                        .into_iter()
+                        .map(|issue| BoardCard { issue, node_id: None, pull: None, placements: vec![] })
+                        .collect();
+                    let board =
+                        IssueBoard { forge: repo.kind, projects: vec![], cards, open_total, project_access: true };
+                    Ok((vec![board], note))
+                }
+            }
+        };
+        let mut result = self.cached(&key, fetch).await?;
+        for card in result.items.iter_mut().flat_map(|b| &mut b.cards) {
+            card.issue.linked_branch = crate::branch::linked_branch(card.issue.number, local_branches);
+        }
+        Ok(result)
+    }
+
+    /// Changes the status of an issue in a GitHub project, adding it to the project if needed.
+    pub async fn move_issue(&self, repo: &ForgeRepo, to: &BoardMove) -> Result<()> {
+        match self.client(repo.kind).await? {
+            Client::Github(c) => c.move_issue(repo, to).await,
+            Client::Bitbucket(_) => Err(Error::Invalid("Bitbucket issues have no project board".into())),
+        }
+    }
+
     pub async fn issue_detail(&self, repo: &ForgeRepo, number: u64, local_branches: &[String]) -> Result<IssueDetail> {
         match self.client(repo.kind).await? {
             Client::Github(c) => c.issue_detail(repo, number, local_branches).await,

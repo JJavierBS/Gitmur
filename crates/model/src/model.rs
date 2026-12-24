@@ -740,6 +740,80 @@ pub struct IssueFilter {
     pub search: Option<String>,
 }
 
+/// One forge's issues with what a board needs to place them in columns.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct IssueBoard {
+    pub forge: ForgeKind,
+    /// Open GitHub Projects with a Status field that hold issues of this repository.
+    pub projects: Vec<BoardProject>,
+    pub cards: Vec<BoardCard>,
+    /// Open issues in the repository; more than the open cards when the list was cut.
+    pub open_total: u32,
+    /// False when the token may not read GitHub Projects.
+    pub project_access: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct BoardProject {
+    pub id: String,
+    pub title: String,
+    pub url: String,
+    pub can_edit: bool,
+    pub status_field: String,
+    pub statuses: Vec<BoardStatus>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct BoardStatus {
+    pub id: String,
+    pub name: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct BoardCard {
+    pub issue: Issue,
+    /// GraphQL id, needed to add the issue to a project.
+    pub node_id: Option<String>,
+    /// The open pull request that closes this issue.
+    pub pull: Option<BoardPull>,
+    pub placements: Vec<BoardPlacement>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct BoardPull {
+    pub number: u64,
+    pub title: String,
+    pub url: String,
+    pub draft: bool,
+    pub branch: String,
+}
+
+/// Where an issue sits in one project.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct BoardPlacement {
+    pub project: String,
+    pub item: String,
+    pub status: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct BoardMove {
+    pub project: String,
+    pub status_field: String,
+    pub node_id: String,
+    /// Unknown when the issue is not in the project yet; it is added first.
+    pub item: Option<String>,
+    /// `None` clears the status.
+    pub status: Option<String>,
+}
+
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub enum PrFilter {
